@@ -16,7 +16,7 @@ function ProfileMenu() {
     const menu_items = {
         "nav.settings" : "/settings",
         "account.statistics": "/statistics",
-        "account.matchHistory": "/statistics#match-history",
+        "nav.rules" : "/rules"
     }
 
     useEffect(() => {

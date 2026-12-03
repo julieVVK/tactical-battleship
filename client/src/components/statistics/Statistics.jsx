@@ -95,13 +95,6 @@ export default function StatisticsPage({userId}) {
   const [noteDrafts, setNoteDrafts] = useState({});
   const [demoMatch, setDemoMatch] = useState(() => ({...DEMO_MATCH}));
 
-  // Match history lives on this page and becomes available after loading.
-  useEffect(() => {
-    if (hash === '#match-history' && !loading) {
-      document.getElementById('match-history')?.scrollIntoView();
-    }
-  }, [hash, loading]);
-
   // useEffect runs when this component appears on the page.
   useEffect(() => {
     // This flag prevents state updates if the component is removed
@@ -508,52 +501,62 @@ export default function StatisticsPage({userId}) {
                 </div>
 
                 <div className="statistic-match-actions">
-                  <button
-                    type="button"
-                    className="statistic-match-action"
-                    aria-pressed={match.favorite}
-                    disabled={isPending || pendingMatchAction !== null}
-                    onClick={() => toggleFavorite(match)}
-                  >
-                    {match.favorite ? '★' : '☆'}{' '}
-                    {t(match.favorite ? 'stats.unfavorite' : 'stats.favorite')}
-                  </button>
 
-                  <form
-                    className="statistic-match-note"
-                    onSubmit={event => saveMatchNote(event, match)}
-                  >
-                    <label htmlFor={`match-note-${match.gameId}`}>
-                      {t('stats.noteLabel')}
-                    </label>
-                    <textarea
-                      id={`match-note-${match.gameId}`}
-                      value={noteDrafts[match.gameId] ?? match.note ?? ''}
-                      maxLength={500}
-                      placeholder={t('stats.notePlaceholder')}
-                      onChange={event => setNoteDrafts(previousDrafts => ({
-                        ...previousDrafts,
-                        [match.gameId]: event.target.value,
-                      }))}
-                    />
-                    <button
-                      type="submit"
-                      className="statistic-match-action"
-                      disabled={isPending || pendingMatchAction !== null}
-                    >
-                      {t('stats.saveNote')}
-                    </button>
-                  </form>
+  {/* Match note */}
+  <form
+    className="statistic-match-note"
+    onSubmit={event => saveMatchNote(event, match)}
+  >
+    <label htmlFor={`match-note-${match.gameId}`}>
+      {t('stats.noteLabel')}
+    </label>
 
-                  <button
-                    type="button"
-                    className="statistic-match-action statistic-match-action--delete"
-                    disabled={isPending || pendingMatchAction !== null}
-                    onClick={() => deleteMatch(match)}
-                  >
-                    {t('stats.deleteMatch')}
-                  </button>
-                </div>
+    <div className="statistic-match-note-fields">
+      <textarea
+        id={`match-note-${match.gameId}`}
+        value={noteDrafts[match.gameId] ?? match.note ?? ''}
+        maxLength={500}
+        placeholder={t('stats.notePlaceholder')}
+        onChange={event => setNoteDrafts(previousDrafts => ({
+          ...previousDrafts,
+          [match.gameId]: event.target.value,
+        }))}
+      />
+
+      <button
+        type="submit"
+        className="statistic-match-action statistic-match-save"
+        disabled={isPending || pendingMatchAction !== null}
+      >
+        {t('stats.saveNote')}
+      </button>
+    </div>
+  </form>
+
+    {/* Match actions */}
+    <div className="statistic-match-footer">
+      <button
+        type="button"
+        className="statistic-match-action"
+        aria-pressed={match.favorite}
+        disabled={isPending || pendingMatchAction !== null}
+        onClick={() => toggleFavorite(match)}
+      >
+        {match.favorite ? '★' : '☆'}{' '}
+        {t(match.favorite ? 'stats.unfavorite' : 'stats.favorite')}
+      </button>
+
+      <button
+        type="button"
+        className="statistic-match-action statistic-match-action--delete"
+        disabled={isPending || pendingMatchAction !== null}
+        onClick={() => deleteMatch(match)}
+      >
+        {t('stats.deleteMatch')}
+      </button>
+    </div>
+
+  </div>
 
               </div>
             );
