@@ -323,14 +323,6 @@
   font: inherit;
 }
 
-.statistic-match-actions > .statistic-match-action:first-child {
-  float: left;
-}
-
-.statistic-match-actions > .statistic-match-action:last-child {
-  float: right;
-}
-
 .statistic-match-row > :nth-child(2) {
   text-align: center;
 }
@@ -376,6 +368,11 @@
 
   .statistic-match-action {
     width: 140px;
+  }
+
+  /* keep the save button next to the note field (100px + 15px margin) */
+  .statistic-match-save {
+    width: 100px;
   }
 
   .statistic-match-note textarea {
