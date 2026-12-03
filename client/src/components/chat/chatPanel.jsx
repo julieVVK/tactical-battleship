@@ -28,28 +28,6 @@ export default function ChatPanel({ chat, userId }) {
     if (sent) { setDraft(""); }  // keeping the draft if request failed
   }
 
-  function startEditing(message) {
-  setEditingId(message.id);
-  setEditDraft(message.text);
-}
-
-
-function cancelEditing() {
-  setEditingId(null);
-  setEditDraft("");
-}
-
-
-async function handleSave(event, messageId) {
-  event.preventDefault();
-
-  if (!connected || sending || !editDraft.trim()) return;
-
-  const saved = await editMessage(messageId, editDraft);
-
-  if (saved) { cancelEditing(); }
-}
-
 
 function startEditing(message) {
   setEditingId(message.id);
