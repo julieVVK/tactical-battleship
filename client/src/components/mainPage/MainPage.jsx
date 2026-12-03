@@ -246,8 +246,7 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
 
                 {/* BACK BUTTON */}
                 {lobbyView != "home" && (
-                    <button style={{ width: "40%", padding: "0.5rem 1rem" }}
-                        type="button"
+                    <Button style={{ width: "40%", padding: "0.5rem 1rem" }}
                         className="lobby-back"
                         onClick={() => {
                             if (lobbyView == "lobby") {
@@ -258,7 +257,7 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                         }}
                     >
                         {t("nav.back")}
-                    </button>
+                    </Button>
                 )}
                 </div>
             </div>
