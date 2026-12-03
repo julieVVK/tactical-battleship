@@ -121,7 +121,7 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                 {lobbyView == "lobby" && (
                     <>
                         <div className="main-page-dialogue lobby-dialogue">
-                            <h2 className="mainPageh1">Lobby</h2>
+                            <h2 className="mainPageh1">{t("lobby.title")}</h2>
                             <div className="lobby-buttons" >
                             <div style={{
                                     display: "flex",
@@ -135,7 +135,7 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                                     variant="light"
                                     onClick={() => navigate("/lobby/join")}
                                 >
-                                    Join
+                                    {t("lobby.join")}
                                 </Button>
 
                                 <Button style={{ width: "100%", padding: "0.5rem 1rem" }}
@@ -143,7 +143,7 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                                     onClick={handleCreate}
                                     disabled={pending}
                                 >
-                                    Create
+                                    {t("lobby.create")}
                                 </Button>
                             </div>
                             </div>
@@ -155,16 +155,16 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                 {lobbyView == "join" && (
                     <>
                         <p className="lobby-subtitle">
-                            A classic game of hide and seek at sea
+                            {t("prototype.tagline")}
                         </p>
 
                         <div className="main-page-dialogue lobby-dialogue" >
                             <form className="lobby-form" onSubmit={handleJoin}>
 
-                                <h2 className="mainPageh1">Join a lobby</h2>
+                                <h2 className="mainPageh1">{t("lobby.joinTitle")}</h2>
 
                                 <label htmlFor="lobby-code">
-                                    Lobby code or invitation link
+                                    {t("lobby.code")}
                                 </label>
 
                                 <input 
@@ -176,16 +176,16 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                                     type="text"
                                     value={lobbyCode}
                                     onChange={(e) => setLobbyCode(e.target.value)}
-                                    placeholder="ABC123 or paste a lobby link"
+                                    placeholder={t("lobby.placeholder")}
                                     required
                                 />
 
                                 <p className="lobby-hint">
-                                    Both formats work. Paste the full invitation link.
+                                    {t("lobby.hint")}
                                 </p>
 
                                 <Button variant="dark" type="submit" disabled={pending} style={{ width: "100%", padding: "0.5rem 1rem" }}>
-                                    Join lobby
+                                    {t("lobby.joinButton")}
                                 </Button>
                                 {message && (
                                 <p role="status" className="lobby-message">
@@ -202,15 +202,15 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                 {lobbyView == "create" && game && (
                     <>
                         <p className="lobby-subtitle">
-                            A classic game of hide and seek at sea.
+                            {t("prototype.tagline")}
                         </p>
 
                         <div className="main-page-dialogue lobby-dialogue">
                             <div className="lobby-form">
-                                <h2 className="mainPageh1">Create a lobby</h2>
+                                <h2 className="mainPageh1">{t("lobby.createTitle")}</h2>
 
                                 <label htmlFor="invite-code">
-                                    Your lobby code
+                                    {t("lobby.yourCode")}
                                 </label>
 
                                 <input  style={{ textTransform: "uppercase",
@@ -224,11 +224,11 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                                 />
                                 
                                 <p className="lobby-hint">
-                                    Share this code with a friend to invite them.
+                                    {t("lobby.shareCodeHint")}
                                 </p>
 
                                 <Button variant="dark" onClick={handleCopy} style={{ width: "100%", padding: "0.5rem 1rem" }}>
-                                    Copy code
+                                    {t("lobby.copyCode")}
                                 </Button>
 
                                 {message && (
@@ -257,7 +257,7 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                             }
                         }}
                     >
-                        Back
+                        {t("nav.back")}
                     </button>
                 )}
                 </div>
