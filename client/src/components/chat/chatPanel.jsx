@@ -1,8 +1,10 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { useLanguage } from "../../i18n/useLanguage.js";
 import "./chatPanel.css";
 
 
 export default function ChatPanel({ chat, userId }) {
+  const { t, language } = useLanguage();
   const [draft, setDraft] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [editDraft, setEditDraft] = useState("");
@@ -84,23 +86,23 @@ async function handleDelete(messageId) {
 
 
   return (
-    <aside className="chat-panel" aria-label="Game chat">
+    <aside className="chat-panel" aria-label={t("chat.title")}>
       <header className="chat-panel__header">
-        <h2>Game chat</h2>
+        <h2>{t("chat.title")}</h2>
       </header>
 
       <div
         ref={messagesRef}
         className="chat-panel__messages"
         role="log"
-        aria-label="Messages"
+        aria-label={t("chat.messages")}
         aria-live="polite"
         aria-relevant="additions text"
       >
-        {loading && <p>Loading messages…</p>}
+        {loading && <p>{t("chat.loading")}</p>}
         {connected && !loading && messages.length === 0 && (
           <p className="chat-panel__empty">
-            No messages yet - say ahoj!
+            {t("chat.empty")}
           </p>
         )}
 
@@ -112,11 +114,11 @@ async function handleDelete(messageId) {
               key={message.id}
               className={ isOwn ? "chat-panel__message chat-panel__message--own" : "chat-panel__message" } >
               <div className="chat-panel__meta">
-                <strong>{isOwn ? "You" : "Opponent"}</strong>
+                <strong>{isOwn ? t("chat.you") : t("chat.opponent")}</strong>
 
                 <time dateTime={message.createdAt}>
                   {new Date(message.createdAt).toLocaleTimeString(
-                    [],
+                    language,
                     { hour: "2-digit", minute: "2-digit" }
                   )}
                 </time>
@@ -128,7 +130,7 @@ async function handleDelete(messageId) {
                   onSubmit={(event) => handleSave(event, message.id)}
                 >
                   <label>
-                    Edit message
+                    {t("chat.editMessage")}
 
                     <textarea
                       value={editDraft}
@@ -161,7 +163,7 @@ async function handleDelete(messageId) {
                       type="submit"
                       disabled={!connected || sending || !editDraft.trim()}
                     >
-                      Save
+                      {t("chat.save")}
                     </button>
 
                     <button
@@ -169,18 +171,18 @@ async function handleDelete(messageId) {
                       onClick={cancelEditing}
                       disabled={sending}
                     >
-                      Cancel
+                      {t("chat.cancel")}
                     </button>
                   </div>
                 </form>
               ) : (
                 <p className="chat-panel__text">
-                  {message.deletedAt ? "Message deleted" : message.text}
+                  {message.deletedAt ? t("chat.deleted") : message.text}
                 </p>
               )}
 
               {message.editedAt && !message.deletedAt && (
-                <small>Edited</small>
+                <small>{t("chat.edited")}</small>
               )}
 
               {isOwn && !message.deletedAt && editingId !== message.id && (
@@ -190,7 +192,7 @@ async function handleDelete(messageId) {
                     onClick={() => startEditing(message)}
                     disabled={!connected || sending}
                   >
-                    Edit
+                    {t("chat.edit")}
                   </button>
 
                   <button
@@ -198,7 +200,7 @@ async function handleDelete(messageId) {
                     onClick={() => handleDelete(message.id)}
                     disabled={!connected || sending}
                   >
-                    Delete
+                    {t("chat.delete")}
                   </button>
                 </div>
               )}
@@ -217,7 +219,7 @@ async function handleDelete(messageId) {
         className="chat-panel__form"
         onSubmit={handleSubmit}
       >
-        <label htmlFor={inputId}>Your message</label>
+        <label htmlFor={inputId}>{t("chat.yourMessage")}</label>
 
         <textarea
         id={inputId}
@@ -239,14 +241,14 @@ async function handleDelete(messageId) {
         maxLength={500}
         rows={3}
         disabled={sending}
-        placeholder="Write a message…"
+        placeholder={t("chat.placeholder")}
         />
 
         <div className="chat-panel__actions">
           <small>{draft.length}/500</small>
 
           <button type="submit" disabled={!canSend}>
-            {sending ? "Sending…" : "Send"}
+            {sending ? t("chat.sending") : t("chat.send")}
           </button>
         </div>
       </form>
