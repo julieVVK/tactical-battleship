@@ -16,26 +16,14 @@ import Header from "../header/Header.jsx";
 import Battlefield from "../battlefield/Battlefield.jsx";
 import BattleShip from "../battleship/BattleShip.jsx";
 import { SHIPS_CONFIG, GADGETS, BOARD_SIZE } from "../../constants.js";
-import { isInBounds, createEmptyBoard, copyBoard, canPlaceShip } from "../../board.js";
+import { isInBounds, createEmptyBoard, canPlaceShip, liftShip, getGrabOffset } from "../../board.js";
 import "./battleshipGame.css";
 
 const GADGET_PREVIEW_OFFSET = 30;
 const SHIP_PREVIEW_OFFSET = 15;
 
 const GADGET_DRAG_RESET = { draggingGadget: null, currentHoveredCell: null, hoveredField: null };
-const SHIP_DRAG_RESET = { draggingShip: null, originalCells: null, currentHoveredCell: null, hoveredField: null };
-
-/**
- * Puts a ship on the board copy. Cells are in "row-col" format, e.g. ["2-3", "2-4"].
- * @author xhaziyh00, xslobok00
- */
-const placeShipCells = (board, cells, shipId) => {
-  cells.forEach((coord) => {
-    const [r, c] = coord.split("-").map(Number);
-    board[r][c].hasShip = true;
-    board[r][c].shipId = shipId;
-  });
-};
+const SHIP_DRAG_RESET = { draggingShip: null, originalCells: null, boardBeforeDrag: null, currentHoveredCell: null, hoveredField: null };
 
 /**
  * Marks all cells around a sunk ship as misses - there can not be another ship.
@@ -100,6 +88,7 @@ class BattleshipGame extends React.Component {
       draggingShip: null,
       dragOffset: { x: SHIP_PREVIEW_OFFSET, y: SHIP_PREVIEW_OFFSET },
       originalCells: null,
+      boardBeforeDrag: null,
       relocationMode: false,
       mousePos: { x: 0, y: 0 },
       currentHoveredCell: null,
@@ -151,12 +140,6 @@ class BattleshipGame extends React.Component {
     const { you, opponent } = gameState.players;
 
     return {
-      myShips: you.ships.map(({ cells }, index) => ({
-        id: String(index + 1),
-        size: cells.length,
-        isVertical: cells.length > 1 && cells[0].col === cells[1].col,
-        isPlaced: true,
-      })),
       boardData: this.buildPlayerBoard(you, opponent),
       opponentBoard: this.buildOpponentBoard(you.shots),
       usedGadgets: [...you.usedGadgets],
@@ -348,41 +331,26 @@ class BattleshipGame extends React.Component {
    * @author xhaziyh00, xslobok00
    */
   dropRelocatedShip = () => {
-    const { draggingShip, currentHoveredCell, hoveredField, boardData, originalCells } = this.state;
-    const { size, isVertical, id, grabIndex = 0 } = draggingShip;
-    const newBoard = copyBoard(boardData);
+    const { draggingShip, currentHoveredCell, hoveredField, boardData, boardBeforeDrag, originalCells } = this.state;
+    const { size, isVertical, grabIndex = 0 } = draggingShip;
 
-    const isOverOwnBoard = currentHoveredCell && hoveredField === "player";
-    const start = currentHoveredCell && {
-      x: currentHoveredCell.x - (isVertical ? grabIndex : 0),
-      y: currentHoveredCell.y - (isVertical ? 0 : grabIndex),
-    };
-    const isValidPlace = isOverOwnBoard && this.isMyTurn() && canPlaceShip(start.x, start.y, size, isVertical, boardData);
+    // Keep the original position until the server accepts the relocation
+    this.setState({ boardData: boardBeforeDrag, ...SHIP_DRAG_RESET });
+    if (!currentHoveredCell || hoveredField !== "player" || !this.isMyTurn()) return;
 
-    const newCells = [];
-    if (isValidPlace) {
-      const { x, y } = start;
-      for (let i = 0; i < size; i++) {
-        newCells.push(isVertical ? `${x + i}-${y}` : `${x}-${y + i}`);
-      }
-    }
+    const newRow = currentHoveredCell.x - (isVertical ? grabIndex : 0);
+    const newCol = currentHoveredCell.y - (isVertical ? 0 : grabIndex);
+    if (!canPlaceShip(newRow, newCol, size, isVertical, boardData)) return;
 
-    const isSamePosition = [...originalCells].sort().join(",") === [...newCells].sort().join(",");
+    // Dropped at the same place - nothing to send, gadget stays available
+    const isSamePosition = originalCells.every(
+      (cell, i) => cell.row === newRow + (isVertical ? i : 0) && cell.col === newCol + (isVertical ? 0 : i),
+    );
+    if (isSamePosition) return;
 
-    // Keep the original position until the server accepts the relocation.
-    placeShipCells(newBoard, originalCells, id);
-    this.setState({ boardData: newBoard, ...SHIP_DRAG_RESET });
-    if (!isValidPlace || isSamePosition) return;
+    const { row: oldRow, col: oldCol } = originalCells[0];
 
-    const [oldRow, oldCol] = originalCells[0].split("-").map(Number);
-
-    return this.postGameAction("gadgets/relocate", {
-      oldRow,
-      oldCol,
-      newRow: start.x,
-      newCol: start.y,
-      isVertical,
-    });
+    return this.postGameAction("gadgets/relocate", { oldRow, oldCol, newRow, newCol, isVertical });
   };
 
   /**
@@ -435,42 +403,27 @@ class BattleshipGame extends React.Component {
   };
 
   /**
-   * Takes a placed ship for relocation. Its cells are saved in `originalCells` to put it back on a wrong drop.
+   * Takes a placed ship for relocation. The board before the drag is saved in `boardBeforeDrag`
+   * to put the ship back on a wrong drop, its cells in `originalCells` for the server request.
    * @author xhaziyh00, xslobok00
    */
   handlePlacedShipDragStart = (e, rowIndex, colIndex) => {
     if (this.actionPending) return;
-    const { boardData, myShips = [] } = this.state;
+    const { boardData } = this.state;
 
-    const targetShipId = boardData[rowIndex]?.[colIndex]?.shipId;
-    if (!targetShipId) return;
+    const lifted = liftShip(boardData, rowIndex, colIndex);
+    if (!lifted) return;
 
-    // ids can be strings or numbers, so compare them as strings
-    const isTargetShip = (shipId) => String(shipId) === String(targetShipId);
+    // Ship size and orientation come from its cells
+    const { cells, grabIndex } = lifted;
+    const isVertical = cells.length > 1 && cells[0].col === cells[1].col;
 
-    const originalShip = myShips.find((s) => isTargetShip(s.id));
-    if (!originalShip) return;
-
-    const originalCells = [];
-    const newBoard = boardData.map((row, r) =>
-      row.map((cell, c) => {
-        if (!isTargetShip(cell.shipId)) return { ...cell };
-
-        originalCells.push(`${r}-${c}`);
-        return { ...cell, hasShip: false, shipId: null };
-      }),
-    );
-
-    const grabIndex = originalCells.indexOf(`${rowIndex}-${colIndex}`);
-    const rect = e.currentTarget.getBoundingClientRect();
     this.setState({
-      boardData: newBoard,
-      draggingShip: { ...originalShip, isPlaced: true, grabIndex },
-      dragOffset: {
-        x: e.clientX - rect.left + (originalShip.isVertical ? 0 : grabIndex * rect.width),
-        y: e.clientY - rect.top + (originalShip.isVertical ? grabIndex * rect.height : 0),
-      },
-      originalCells,
+      boardData: lifted.board,
+      boardBeforeDrag: boardData,
+      draggingShip: { size: cells.length, isVertical, grabIndex },
+      dragOffset: getGrabOffset(e, isVertical, grabIndex),
+      originalCells: cells,
       currentHoveredCell: { x: rowIndex, y: colIndex },
       hoveredField: "player",
       mousePos: { x: e.clientX, y: e.clientY },

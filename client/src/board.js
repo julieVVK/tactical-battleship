@@ -64,3 +64,39 @@ export const canPlaceShip = (startX, startY, size, isVertical, board) => {
 
   return true;
 };
+
+/**
+ * Takes the ship under (row, col) off a board copy.
+ * Returns the new board, the ship id, its cells (top-left first) and the grabbed cell index,
+ * or null if there is no ship in that cell.
+ * @author xslobok00, xhaziyh00
+ */
+export const liftShip = (board, rowIndex, colIndex) => {
+  const shipId = board[rowIndex]?.[colIndex]?.shipId;
+  if (!shipId) return null;
+
+  const cells = [];
+  const newBoard = board.map((row, r) =>
+    row.map((cell, c) => {
+      if (cell.shipId !== shipId) return { ...cell };
+
+      cells.push({ row: r, col: c });
+      return { ...cell, hasShip: false, shipId: null };
+    }),
+  );
+
+  const grabIndex = cells.findIndex(({ row, col }) => row === rowIndex && col === colIndex);
+  return { board: newBoard, shipId, cells, grabIndex };
+};
+
+/**
+ * Cursor offset from the top-left corner of the grabbed ship (so the ship does not jump under the cursor).
+ * @author xslobok00, xhaziyh00
+ */
+export const getGrabOffset = (e, isVertical, grabIndex) => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  return {
+    x: e.clientX - rect.left + (isVertical ? 0 : grabIndex * rect.width),
+    y: e.clientY - rect.top + (isVertical ? grabIndex * rect.height : 0),
+  };
+};

@@ -15,7 +15,7 @@ import Header from "../header/Header.jsx";
 import Battlefield from "../battlefield/Battlefield.jsx";
 import Battleship from "../battleship/BattleShip.jsx";
 import { SHIPS_CONFIG, BOARD_SIZE } from "../../constants.js";
-import { createEmptyBoard, copyBoard, canPlaceShip } from "../../board.js";
+import { createEmptyBoard, copyBoard, canPlaceShip, liftShip, getGrabOffset } from "../../board.js";
 import "../battlefield/battlefield.css";
 
 const DRAG_PREVIEW_OFFSET = 15;
@@ -261,38 +261,16 @@ class GetReady extends React.Component {
    * @author xslobok00
    */
   handlePlacedShipDragStart = (e, rowIndex, colIndex) => {
-    const { boardData, myShips } = this.state;
+    const lifted = liftShip(this.state.boardData, rowIndex, colIndex);
+    if (!lifted) return;
 
-    const targetShipId = boardData[rowIndex]?.[colIndex]?.shipId;
-    if (!targetShipId) return;
+    const ship = this.state.myShips.find((s) => s.id === lifted.shipId);
+    if (!ship) return;
 
-    // ids can be strings or numbers, so compare them as strings
-    const isTargetShip = (id) => String(id) === String(targetShipId);
-
-    const originalShip = myShips.find((s) => isTargetShip(s.id));
-    if (!originalShip) return;
-
-    const shipCells = [];
-    const newBoard = boardData.map((row, r) =>
-      row.map((cell, c) => {
-        if (isTargetShip(cell.shipId)) {
-          shipCells.push({ row: r, col: c });
-          return { hasShip: false, shipId: null, hit: false, miss: false };
-        }
-        return { ...cell };
-      }),
-    );
-
-    const grabIndex = shipCells.findIndex(({ row, col }) => row === rowIndex && col === colIndex);
-    const rect = e.currentTarget.getBoundingClientRect();
     this.setState({
-      boardData: newBoard,
-      myShips: myShips.map((s) => (isTargetShip(s.id) ? { ...s, isPlaced: true } : s)),
-      draggingShip: { ...originalShip, isPlaced: true, grabIndex },
-      dragOffset: {
-        x: e.clientX - rect.left + (originalShip.isVertical ? 0 : grabIndex * rect.width),
-        y: e.clientY - rect.top + (originalShip.isVertical ? grabIndex * rect.height : 0),
-      },
+      boardData: lifted.board,
+      draggingShip: { ...ship, grabIndex: lifted.grabIndex },
+      dragOffset: getGrabOffset(e, ship.isVertical, lifted.grabIndex),
       currentHoveredCell: { x: rowIndex, y: colIndex },
       mousePos: { x: e.clientX, y: e.clientY },
     });
