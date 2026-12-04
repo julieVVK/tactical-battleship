@@ -51,17 +51,13 @@ function App() {
         setUser({status: "loading", error: null});
     }
 
-    // author:xhaziyh00 - Persisted 10x10 player board matrix with placed fleet coordinates
-    const [playerBoardData, setPlayerBoardData] = useState(null);
-    const [playerShips, setPlayerShips] = useState(null);
     const [robotGame, setRobotGame] = useState(null);
     const [robotFleet, setRobotFleet] = useState(null);
     const [gameError, setGameError] = useState(null);
 
-    const lobby = useLobby(user.id, () => {
-        setPlayerBoardData(null);
-        setPlayerShips(null);
-    });
+    // author:xhaziyh00 - Fleet lives on the server (gameState), nothing to reset here.
+    // useLobby always calls this callback, so an empty one is passed.
+    const lobby = useLobby(user.id, () => {});
 
     const chat = useChat(
         lobby.game?.id,
@@ -69,9 +65,7 @@ function App() {
         lobby.chatConnection
     );
 
-    const handleStartBattle = (boardData, ships) => {
-        setPlayerBoardData(boardData);
-        setPlayerShips(ships);
+    const handleStartBattle = () => {
         navigate("/game");
     };
 
@@ -185,8 +179,6 @@ function App() {
                 element={
                     lobby.game?.players?.you?.ready ? (
                         <BattleshipGame
-                            initialBoardData={playerBoardData}
-                            myShips={playerShips}
                             gameId={lobby.game?.id}
                             userId={user.id}
                             socket={lobby.socket}
