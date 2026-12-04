@@ -289,7 +289,7 @@ class GetReady extends React.Component {
         return;
       }
 
-      this.props.onStartBattle?.(boardData, ships, await response.json());
+      this.props.onStartBattle?.(await response.json());
     } catch (err) {
       console.error("Network error on ready up", err);
       alert(err.message);

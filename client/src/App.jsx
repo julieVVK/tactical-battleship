@@ -65,7 +65,7 @@ function App() {
     );
 
     // author: xhaziyh00 - use the state from the /ready response, do not wait for the socket
-    const handleStartBattle = (_boardData, _ships, view) => {
+    const handleStartBattle = (view) => {
         lobby.setGame(view);
         navigate("/game");
     };
