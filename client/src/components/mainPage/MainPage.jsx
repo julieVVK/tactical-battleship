@@ -31,9 +31,9 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
     const { game, pending, error, connectionError, openLobby } = lobby;
     const [message, setMessage] = useState("");
 
-    const handleCopy = async () => {
+    const handleCopy = async (value) => {
         try {
-            await navigator.clipboard.writeText(game.id);
+            await navigator.clipboard.writeText(value);
             setMessage(t("lobby.copied"));
         } catch {
             setMessage(t("lobby.copyFailed"));
@@ -74,7 +74,7 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                 )}
 
                 {/* STATE 1 - HOME */}
-                {lobbyView == "home" && (
+                {lobbyView === "home" && (
                     <>
                         <div className="main-page-dialogue">
                             <h2 className="mainPageh1">{t("menu.play")}</h2>
@@ -118,7 +118,7 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                 )}
 
                 {/* STATE 2 - LOBBY */}
-                {lobbyView == "lobby" && (
+                {lobbyView === "lobby" && (
                     <>
                         <div className="main-page-dialogue lobby-dialogue">
                             <h2 className="mainPageh1">{t("lobby.title")}</h2>
@@ -152,12 +152,8 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                 )}
 
                 {/* STATE 3 - JOIN LOBBY */}
-                {lobbyView == "join" && (
+                {lobbyView === "join" && (
                     <>
-                        <p className="lobby-subtitle">
-                            {t("prototype.tagline")}
-                        </p>
-
                         <div className="main-page-dialogue lobby-dialogue" >
                             <form className="lobby-form" onSubmit={handleJoin}>
 
@@ -198,13 +194,9 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                 )}
 
                 {/* STATE 4 - CREATE LOBBY */}
-                {lobbyView == "create" && !game && <Navigate to="/lobby" replace />}
-                {lobbyView == "create" && game && (
+                {lobbyView === "create" && !game && <Navigate to="/lobby" replace />}
+                {lobbyView === "create" && game && (
                     <>
-                        <p className="lobby-subtitle">
-                            {t("prototype.tagline")}
-                        </p>
-
                         <div className="main-page-dialogue lobby-dialogue">
                             <div className="lobby-form">
                                 <h2 className="mainPageh1">{t("lobby.createTitle")}</h2>
@@ -213,43 +205,44 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                                     {t("lobby.yourCode")}
                                 </label>
 
-                                <input  style={{ textTransform: "uppercase",
-                                             alignContent: "center",
-                                             width: "100%",
-                                             height: "2rem"}}
+                                <button
+                                    type="button"
                                     id="invite-code"
                                     className="lobby-generated-code"
-                                    value={game.id}
-                                    readOnly
-                                />
-                                
-                                <p className="lobby-hint">
-                                    {t("lobby.shareCodeHint")}
-                                </p>
+                                    aria-label={t("lobby.copyCode")}
+                                    title={t("lobby.copyCodeHint")}
+                                    onClick={() => handleCopy(game.id)}
+                                >
+                                    {game.id}
+                                    <svg className="lobby-copy-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <rect x="9" y="9" width="11" height="11" rx="2" />
+                                        <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+                                    </svg>
+                                </button>
 
-                                <Button variant="dark" onClick={handleCopy} style={{ width: "100%", padding: "0.5rem 1rem" }}>
-                                    {t("lobby.copyCode")}
+                                <Button
+                                    variant="light"
+                                    style={{ alignSelf: "center" }}
+                                    onClick={() => handleCopy(`${window.location.origin}/lobby/join?code=${game.id}`)}>
+                                    {t("lobby.copyLink")}
                                 </Button>
 
-                                {message && (
-                                <p role="status" className="lobby-message">
-                                    {message}
+                                <p className="lobby-hint">
+                                    {t("lobby.shareHint")}
                                 </p>
-                                )}
-                                <p className="lobby-waiting">
-                                    {t("lobby.waiting")}
-                                </p>
+                                {message && <p role="status" className="lobby-message">{message}</p>}
+                                <p role="status" className="lobby-waiting">{t("lobby.waiting")}</p>
                             </div>
                         </div>
                     </>
                 )}
 
                 {/* BACK BUTTON */}
-                {lobbyView != "home" && (
+                {lobbyView !== "home" && (
                     <Button style={{ width: "40%", padding: "0.5rem 1rem" }}
                         className="lobby-back"
                         onClick={() => {
-                            if (lobbyView == "lobby") {
+                            if (lobbyView === "lobby") {
                                 navigate("/");
                             } else {
                                 handleBack();
