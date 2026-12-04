@@ -40,7 +40,7 @@ export default function socketHandlers(io)
         }
     })
 
-        socket.on('disconnect', (reason, description) =>{
+        socket.on('disconnect', (reason, description) => {
             console.log(`User disconnected:
             reason: ${reason},
             description: ${description}`)
