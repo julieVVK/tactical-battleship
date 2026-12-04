@@ -127,12 +127,6 @@ function App() {
         }
     }
 
-    /*TODO: Fix state reset due to component re-mounting via handling saved settings through props
-     *       sound settings still need persistence.
-     *  EDIT: cancell saving settings, nobody gives a fuck
-     *        could have done it through local storage or cookies
-     * */
-
     // author: Vladyslav Doroshenko
     if (user.status === "loading") {
         return <p role="status">{t("connection.loading")}</p>;

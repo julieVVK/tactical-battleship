@@ -3,7 +3,6 @@
 // Vladyslav: fixed all backend communication - requestStats(), loadMoreMatches(), React Router
 
 import {useEffect, useState} from 'react';
-import {useLocation} from 'react-router';
 import {useLanguage} from '../../i18n/useLanguage.js';
 import ProfileMenu from '../profileMenu/ProfileMenu.jsx';
 import Button from '../button/Button.jsx';
@@ -85,7 +84,6 @@ async function deleteMatchFromHistory(userId, gameId) {
 
 export default function StatisticsPage({userId}) {
   const {t, language} = useLanguage();
-  const {hash} = useLocation();
   // stats will contain the data returned by the backend.
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -442,7 +440,7 @@ export default function StatisticsPage({userId}) {
       </div>
 
       {/* Recent matches section */}
-      <div id="match-history" className="statistic-recent-matches">
+      <div className="statistic-recent-matches">
 
         <div className="statistic-recent-header">
           <h2 className="statistic-recent-title">{t('stats.recent')}</h2>
