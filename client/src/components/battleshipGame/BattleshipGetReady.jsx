@@ -243,7 +243,7 @@ class GetReady extends React.Component {
         const curX = isVertical ? startX + i : startX;
         const curY = isVertical ? startY : startY + i;
         board[curX][curY].hasShip = true;
-        board[curX][curY].shipId = String(ship.id);
+        board[curX][curY].shipId = ship.id;
       }
 
       return { ...ship, isVertical, isPlaced: true };

@@ -114,7 +114,7 @@ class Battlefield extends React.Component {
 
     for (const row of boardData) {
       for (const cell of row) {
-        const isThisShip = String(cell?.shipId) === String(shipId);
+        const isThisShip = cell?.shipId === shipId;
         if (isThisShip && (cell.hit || cell.isScanned)) return false;
       }
     }

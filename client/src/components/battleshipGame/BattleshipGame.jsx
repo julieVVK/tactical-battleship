@@ -203,11 +203,11 @@ class BattleshipGame extends React.Component {
       board
         .flat()
         .filter((cell) => cell.isScanned && cell.shipId)
-        .map((cell) => String(cell.shipId)),
+        .map((cell) => cell.shipId),
     );
     board.forEach((row) =>
       row.forEach((cell) => {
-        if (cell.shipId && scannedShipIds.has(String(cell.shipId))) {
+        if (cell.shipId && scannedShipIds.has(cell.shipId)) {
           cell.isScanned = true;
         }
       }),
