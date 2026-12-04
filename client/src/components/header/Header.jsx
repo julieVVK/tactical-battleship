@@ -44,7 +44,12 @@ class Header extends React.Component {
     const { gameState, userId, onGoHome } = this.props;
     const isFinished = gameState?.phase === "finished";
     const isWinner = isFinished && gameState?.winnerPlayerId === userId;
+    // author:xhaziyh00 - Opponent is still placing ships, the battle has not started yet
+    const isWaitingForOpponent = gameState?.phase === "placement";
     let statusKey = TURN_MESSAGES[this.props.turnStatus];
+    if (isWaitingForOpponent) {
+      statusKey = "lobby.waiting";
+    }
     if (isFinished) {
       statusKey = isWinner ? "turn.won" : "turn.lost";
     }

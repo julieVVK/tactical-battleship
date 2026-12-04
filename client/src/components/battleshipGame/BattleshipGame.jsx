@@ -536,7 +536,7 @@ class BattleshipGame extends React.Component {
    * @author xslobok00
    */
   handleShot = (row, col) => {
-    const { userId, turnPlayerId, gameState } = this.props;
+    const { turnPlayerId, gameState } = this.props;
     const cell = this.state.opponentBoard?.[row]?.[col];
 
     // Block shot if the game hasn't started or it's not the player's turn
