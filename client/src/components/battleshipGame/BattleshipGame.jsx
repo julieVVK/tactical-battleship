@@ -432,17 +432,13 @@ class BattleshipGame extends React.Component {
    * @author xslobok00
    */
   handleShot = (row, col) => {
-    const { turnPlayerId, gameState } = this.props;
+    const { turnPlayerId } = this.props;
     const cell = this.state.opponentBoard?.[row]?.[col];
 
     // Block shot if the game hasn't started or it's not the player's turn
     if (!turnPlayerId || !this.isMyTurn()) return;
-    if (cell?.miss || cell?.hit) return;
-
     // Do not shoot the same cell twice
-    const myShots = gameState?.players?.you?.shots || [];
-    const isAlreadyShot = myShots.some((shot) => shot.row === row && shot.col === col);
-    if (isAlreadyShot) return;
+    if (cell?.miss || cell?.hit) return;
 
     this.postGameAction("shots", { row, col });
   };
