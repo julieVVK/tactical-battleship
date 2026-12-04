@@ -230,7 +230,6 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                                 <p className="lobby-hint">
                                     {t("lobby.shareHint")}
                                 </p>
-                                {message && <p role="status" className="lobby-message">{message}</p>}
                                 <p role="status" className="lobby-waiting">{t("lobby.waiting")}</p>
                             </div>
                         </div>
