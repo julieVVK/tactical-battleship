@@ -20,13 +20,14 @@ export default function socketHandlers(io)
             socket.emit('game:state', view)
 
             if (typeof acknowledge === 'function')
-            acknowledge({ok: true, gameId: view.id})
+                acknowledge({ok: true, gameId: view.id})
         }
         catch (error)
         {
             const {status, code, message} = decodeError(error)
 
-            if (status === 500) console.error(error)
+            if (status === 500)
+                console.error(error)
 
             if (typeof acknowledge === 'function')
             {
@@ -39,7 +40,7 @@ export default function socketHandlers(io)
         }
     })
 
-        socket.on('disconnect', (reason, description) => {
+        socket.on('disconnect', (reason, description) =>{
             console.log(`User disconnected:
             reason: ${reason},
             description: ${description}`)

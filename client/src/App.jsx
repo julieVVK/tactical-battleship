@@ -55,9 +55,8 @@ function App() {
     const [robotFleet, setRobotFleet] = useState(null);
     const [gameError, setGameError] = useState(null);
 
-    // author:xhaziyh00 - Fleet lives on the server (gameState), nothing to reset here.
-    // useLobby always calls this callback, so an empty one is passed.
-    const lobby = useLobby(user.id, () => {});
+
+    const lobby = useLobby(user.id);
 
     const chat = useChat(
         lobby.game?.id,
@@ -161,7 +160,7 @@ function App() {
                             <Navigate to="/game" replace />
                         ) : (
                             <GetReady onStartBattle={handleStartBattle} gameId={lobby.game?.id} userId={user.id}
-                                      socket={lobby.socket} onGoHome={() => navigate("/")} />
+                                      onGoHome={() => navigate("/")} />
                         )
                     ) : (
                         <Navigate to="/lobby" replace />
@@ -175,7 +174,6 @@ function App() {
                         <BattleshipGame
                             gameId={lobby.game?.id}
                             userId={user.id}
-                            socket={lobby.socket}
                             turnPlayerId={lobby.game?.turnPlayerId}
                             gameState={lobby.game}
                             chatPanel={

@@ -74,24 +74,6 @@ export function joinGame(gameId, userId) {
     })
 }
 
-export function getGame(gameId, userId) {
-    const code = getGameCode(gameId)
-
-    return request(`/games/${code}`, { userId })
-}
-
-export function unreadyGame(gameId, userId) {
-    const code = getGameCode(gameId)
-
-    return request(`/games/${code}/unready`, {
-        method: "POST",
-        userId,
-    })
-}
-
-
-
-
 // Read the conversation for one game.
 export function getChatMessages(gameId, userId) {
   const code = getGameCode(gameId);
