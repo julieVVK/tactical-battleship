@@ -87,25 +87,6 @@ class GetReady extends React.Component {
   };
 
   /**
-   * Remembers the hovered cell. Called with e === null when the cursor leaves the grid.
-   * @author xslobok00
-   */
-  handleCellDragOver = (e, rowIndex, colIndex) => {
-    // Cursor left the grid
-    if (e === null) {
-      this.setState({ currentHoveredCell: null });
-      return;
-    }
-    e.preventDefault();
-
-    const { currentHoveredCell } = this.state;
-    const isSameCell = currentHoveredCell?.x === rowIndex && currentHoveredCell?.y === colIndex;
-    if (!isSameCell) {
-      this.setState({ currentHoveredCell: { x: rowIndex, y: colIndex } });
-    }
-  };
-
-  /**
    * Moves the floating ship with the cursor and converts cursor position into a grid cell.
    * @author xslobok00
    */
@@ -335,7 +316,6 @@ class GetReady extends React.Component {
             ships={myShips}
             boardData={boardData}
             onShipDragStart={this.handleShipDragStart}
-            onCellDragOver={this.handleCellDragOver}
             onPlacedShipDragStart={this.handlePlacedShipDragStart}
             onStartBattle={this.handleReadyToGo}
             containerRef={this.boardRef}

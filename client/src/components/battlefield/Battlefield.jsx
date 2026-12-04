@@ -240,7 +240,6 @@ class Battlefield extends React.Component {
         id={isOpponent ? `cell-${rowIndex}-${colIndex}` : undefined}
         key={`${LETTERS[rowIndex]}-${NUMBERS[colIndex]}`}
         onClick={() => this.handleCellClick(rowIndex, colIndex)}
-        onMouseEnter={(e) => this.props.onCellDragOver?.(e, rowIndex, colIndex)}
         onMouseDown={(e) => {
           if (!canGrabShip) return;
           e.preventDefault();
@@ -371,8 +370,7 @@ class Battlefield extends React.Component {
             ))}
           </div>
 
-          {/* Leaving the grid resets the hovered cell */}
-          <div className="grid-container" ref={this.props.containerRef} onMouseLeave={() => this.props.onCellDragOver?.(null, null, null)}>
+          <div className="grid-container" ref={this.props.containerRef}>
             {LETTERS.map((_, rowIndex) => NUMBERS.map((_, colIndex) => this.renderCell(rowIndex, colIndex, shouldDraw)))}
           </div>
         </div>
