@@ -45,6 +45,27 @@ const markAroundSunkShip = (board, cells) => {
 };
 
 /**
+ * Marks shots on the board: hit / miss, and cells around a sunk ship as misses.
+ * @author xslobok00, xhaziyh00
+ */
+const applyShots = (board, shots) => {
+  shots.forEach((shot) => {
+    if (!isInBounds(shot.row, shot.col)) return;
+
+    if (shot.result === "hit" || shot.result === "sunk") {
+      board[shot.row][shot.col].hit = true;
+    }
+    if (shot.result === "miss") {
+      board[shot.row][shot.col].miss = true;
+    }
+    // Sunk ship - cells around it are surely empty
+    if (shot.result === "sunk" && Array.isArray(shot.cells)) {
+      markAroundSunkShip(board, shot.cells);
+    }
+  });
+};
+
+/**
  * Finds the board cell under the cursor, or null if the cursor is not over the board.
  * @author xhaziyh00, xslobok00
  */
@@ -153,22 +174,7 @@ class BattleshipGame extends React.Component {
    */
   buildOpponentBoard = (myShots) => {
     const board = createEmptyBoard();
-
-    myShots.forEach((shot) => {
-      if (!isInBounds(shot.row, shot.col)) return;
-
-      if (shot.result === "hit" || shot.result === "sunk") {
-        board[shot.row][shot.col].hit = true;
-
-        // Sunk ship - cells around it are surely empty
-        if (shot.result === "sunk" && Array.isArray(shot.cells)) {
-          markAroundSunkShip(board, shot.cells);
-        }
-      } else if (shot.result === "miss") {
-        board[shot.row][shot.col].miss = true;
-      }
-    });
-
+    applyShots(board, myShots);
     return board;
   };
 
@@ -214,17 +220,7 @@ class BattleshipGame extends React.Component {
     );
 
     // Opponent's shots
-    (opponent?.shots ?? []).forEach((shot) => {
-      if (shot.result === "hit" || shot.result === "sunk") {
-        board[shot.row][shot.col].hit = true;
-      }
-      if (shot.result === "sunk" && Array.isArray(shot.cells)) {
-        markAroundSunkShip(board, shot.cells);
-      }
-      if (shot.result === "miss") {
-        board[shot.row][shot.col].miss = true;
-      }
-    });
+    applyShots(board, opponent?.shots ?? []);
 
     return board;
   };
