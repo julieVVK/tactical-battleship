@@ -21,8 +21,10 @@ export default function createUserRouter() {
     // connects HTTP request to the model
     router.get('/statistics', (req, res) => {
         const userId = req.get("userId")
-        if (!userId) fail("INVALID_USER_ID", "User ID header is required.")
-        if (!user.getUser(userId)) fail("USER_NOT_FOUND", "User not found.")
+        if (!userId)
+            fail("INVALID_USER_ID", "User ID header is required.")
+        if (!user.getUser(userId))
+            fail("USER_NOT_FOUND", "User not found.")
 
         // convert a query parameter into a usable integer
         const parsePageValue = (value, defaultValue) => {
@@ -59,8 +61,10 @@ export default function createUserRouter() {
     // CONTROLLER: update a matche's favourite or note
     router.patch('/statistics/:gameId', (req, res) => {
         const userId = req.get("userId")
-        if (!userId) fail("INVALID_USER_ID", "User ID header is required.")
-        if (!user.getUser(userId)) fail("USER_NOT_FOUND", "User not found.")
+        if (!userId)
+            fail("INVALID_USER_ID", "User ID header is required.")
+        if (!user.getUser(userId))
+            fail("USER_NOT_FOUND", "User not found.")
 
         // invalid input prevention
         const changes = req.body
@@ -86,8 +90,10 @@ export default function createUserRouter() {
     // deleting from history
     router.delete('/statistics/:gameId', (req, res) => {
         const userId = req.get("userId")
-        if (!userId) fail("INVALID_USER_ID", "User ID header is required.")
-        if (!user.getUser(userId)) fail("USER_NOT_FOUND", "User not found.")
+        if (!userId)
+            fail("INVALID_USER_ID", "User ID header is required.")
+        if (!user.getUser(userId))
+            fail("USER_NOT_FOUND", "User not found.")
 
         deleteMatchFromHistory(req.params.gameId, userId)
         // the controller doesn't directly edit games.js's internal map, it delegates the deletion to the model

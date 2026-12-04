@@ -36,9 +36,6 @@ app.post("/api/dev/fleet", (req, res) => {
         return res.status(400).json(fleet);
     }
 
-    console.log(fleet)              // debug
-    console.log(fleet[0].cells[0])  // debug
-
     return res.status(200).json({
         valid: true,
         fleet

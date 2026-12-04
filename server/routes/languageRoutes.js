@@ -1,5 +1,5 @@
 // File was created by Vladyslav Doroshenko
-// dedicated router only for the languages
+// dedicated router only for languages
 
 // reimplementing translation to meet project requirements
 // moving translation to the server so there is an MVC (V -> C -> M) communication

@@ -5,18 +5,18 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+    plugins: [react()],
 
-  server: {
-    proxy: {
-      "/api": {
-        target: "http://localhost:3000",
-      },
-      "/socket.io": {
-        target: "http://localhost:3000",
-        ws: true,
-      },
+    server: {
+        allowedHosts: true, //necessary for ngrok/cloudflare hosting
+        proxy: {
+            "/api": {
+                target: "http://localhost:3000",
+            },
+            "/socket.io": {
+                target: "http://localhost:3000",
+                ws: true,
+            },
+        },
     },
-  },
-  allowedHosts: true, //necessary for ngrok/cloudflare hosting
 })
