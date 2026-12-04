@@ -9,6 +9,7 @@
 
 import React from "react";
 import { LETTERS, NUMBERS, GADGETS, BOARD_SIZE } from "../../constants";
+import { isInBounds, canPlaceShip } from "../../board.js";
 import BattleShip from "../battleship/BattleShip.jsx";
 import Button from "../button/Button.jsx";
 import EnemyShipsList from "../battleshipGame/EnemyShipsList.jsx";
@@ -38,12 +39,6 @@ const stripes = (alpha) => {
   const red = `rgba(235,94,94,${alpha})`;
   return `repeating-linear-gradient(45deg, ${red}, ${red} 6px, rgba(0,0,0,0) 6px, rgba(0,0,0,0) 12px)`;
 };
-
-/**
- * Returns true if the cell (row x, column y) is inside the board.
- * @author xhaziyh00
- */
-const isInBounds = (x, y) => x >= 0 && x < BOARD_SIZE && y >= 0 && y < BOARD_SIZE;
 
 /**
  * Returns true if two cells touch each other (same cell or one of 8 neighbours).
@@ -132,7 +127,7 @@ class Battlefield extends React.Component {
    * @author xslobok00, xhaziyh00
    */
   getPlacementPreview = (rowIndex, colIndex) => {
-    const { draggingShip, currentHoveredCell, canPlaceShip, boardData } = this.props;
+    const { draggingShip, currentHoveredCell, boardData } = this.props;
     const preview = { isUnderDraggingShip: false, isUnderShipZone: false, isInvalidPlace: false };
 
     // Nothing is dragged or cursor is outside the board
@@ -155,7 +150,7 @@ class Battlefield extends React.Component {
     }
 
     // Cell is in the ship zone - check if the ship can be placed
-    if (preview.isUnderShipZone && canPlaceShip) {
+    if (preview.isUnderShipZone) {
       const isStartInside = isInBounds(startX, startY);
       const canPlace = isStartInside && canPlaceShip(startX, startY, draggingShip.size, draggingShip.isVertical, boardData);
       preview.isInvalidPlace = !canPlace;

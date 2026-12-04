@@ -16,6 +16,7 @@ import Header from "../header/Header.jsx";
 import Battlefield from "../battlefield/Battlefield.jsx";
 import BattleShip from "../battleship/BattleShip.jsx";
 import { SHIPS_CONFIG, GADGETS, BOARD_SIZE } from "../../constants.js";
+import { isInBounds, createEmptyBoard, copyBoard, canPlaceShip } from "../../board.js";
 import "./battleshipGame.css";
 
 const GADGET_PREVIEW_OFFSET = 30;
@@ -23,30 +24,6 @@ const SHIP_PREVIEW_OFFSET = 15;
 
 const GADGET_DRAG_RESET = { draggingGadget: null, currentHoveredCell: null, hoveredField: null };
 const SHIP_DRAG_RESET = { draggingShip: null, originalCells: null, currentHoveredCell: null, hoveredField: null };
-
-/**
- * Returns true if the cell (row x, column y) is inside the board.
- * @author xhaziyh00
- */
-const isInBounds = (x, y) => x >= 0 && x < BOARD_SIZE && y >= 0 && y < BOARD_SIZE;
-
-/**
- * Creates an empty opponent board (we know only our shots there, not the ships).
- * @author xhaziyh00
- */
-const createEmptyOpponentBoard = () =>
-  Array.from({ length: BOARD_SIZE }, () =>
-    Array.from({ length: BOARD_SIZE }, () => ({
-      hit: false,
-      miss: false,
-    })),
-  );
-
-/**
- * Returns a copy of the board, so the state is never changed directly.
- * @author xhaziyh00
- */
-const copyBoard = (board) => board.map((row) => row.map((cell) => ({ ...cell })));
 
 /**
  * Puts a ship on the board copy. Cells are in "row-col" format, e.g. ["2-3", "2-4"].
@@ -192,7 +169,7 @@ class BattleshipGame extends React.Component {
    * @author xslobok00
    */
   buildOpponentBoard = (myShots) => {
-    const board = createEmptyOpponentBoard();
+    const board = createEmptyBoard();
 
     myShots.forEach((shot) => {
       if (!isInBounds(shot.row, shot.col)) return;
@@ -217,7 +194,7 @@ class BattleshipGame extends React.Component {
    * @author xhaziyh00, xslobok00
    */
   buildPlayerBoard = (player, opponent) => {
-    const board = createEmptyOpponentBoard();
+    const board = createEmptyBoard();
 
     player.ships.forEach(({ cells }, index) => {
       cells.forEach(({ row, col, hit }) => {
@@ -354,36 +331,6 @@ class BattleshipGame extends React.Component {
   };
 
   /**
-   * Checks if a ship can be placed: inside the board, not on a mine, not touching other ships.
-   * @author xhaziyh00, xslobok00
-   */
-  canPlaceShip = (startX, startY, size, isVertical, board) => {
-    if (!board) return false;
-
-    for (let i = 0; i < size; i++) {
-      const currentX = isVertical ? startX + i : startX;
-      const currentY = isVertical ? startY : startY + i;
-      // Out of the board, on a mine or on an already shot cell
-      if (!isInBounds(currentX, currentY)) return false;
-      if (board[currentX][currentY]?.hasMine) return false;
-      if (board[currentX][currentY]?.miss) return false;
-      if (board[currentX][currentY]?.hit) return false;
-
-      // Any of 8 neighbours belongs to another ship
-      for (let dx = -1; dx <= 1; dx++) {
-        for (let dy = -1; dy <= 1; dy++) {
-          const checkX = currentX + dx;
-          const checkY = currentY + dy;
-
-          if (isInBounds(checkX, checkY) && board[checkX][checkY]?.hasShip) return false;
-        }
-      }
-    }
-
-    return true;
-  };
-
-  /**
    * Mouse released anywhere on the page - finishes the current drag operation.
    * @author xhaziyh00, xslobok00
    */
@@ -410,7 +357,7 @@ class BattleshipGame extends React.Component {
       x: currentHoveredCell.x - (isVertical ? grabIndex : 0),
       y: currentHoveredCell.y - (isVertical ? 0 : grabIndex),
     };
-    const isValidPlace = isOverOwnBoard && this.isMyTurn() && this.canPlaceShip(start.x, start.y, size, isVertical, boardData);
+    const isValidPlace = isOverOwnBoard && this.isMyTurn() && canPlaceShip(start.x, start.y, size, isVertical, boardData);
 
     const newCells = [];
     if (isValidPlace) {
@@ -596,7 +543,6 @@ class BattleshipGame extends React.Component {
             onPlacedShipDragStart={this.handlePlacedShipDragStart}
             containerRef={this.playerBoardRef}
             draggingShip={draggingShip}
-            canPlaceShip={this.canPlaceShip}
             currentHoveredCell={hoveredField === "player" ? currentHoveredCell : null}
             draggingGadget={draggingGadget}
           />

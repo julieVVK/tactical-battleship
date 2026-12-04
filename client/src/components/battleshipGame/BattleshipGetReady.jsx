@@ -15,29 +15,10 @@ import Header from "../header/Header.jsx";
 import Battlefield from "../battlefield/Battlefield.jsx";
 import Battleship from "../battleship/BattleShip.jsx";
 import { SHIPS_CONFIG, BOARD_SIZE } from "../../constants.js";
+import { createEmptyBoard, copyBoard, canPlaceShip } from "../../board.js";
 import "../battlefield/battlefield.css";
 
 const DRAG_PREVIEW_OFFSET = 15;
-
-/**
- * Creates an empty board (no ships, no shots).
- * @author xhaziyh00
- */
-const createEmptyBoard = () =>
-  Array.from({ length: BOARD_SIZE }, () =>
-    Array.from({ length: BOARD_SIZE }, () => ({
-      hasShip: false,
-      shipId: null,
-      hit: false,
-      miss: false,
-    })),
-  );
-
-/**
- * Returns true if the cell (row x, column y) is inside the board.
- * @author xhaziyh00
- */
-const isInBounds = (x, y) => x >= 0 && x < BOARD_SIZE && y >= 0 && y < BOARD_SIZE;
 
 /**
  * Fleet setup screen component.
@@ -84,40 +65,6 @@ class GetReady extends React.Component {
     window.removeEventListener("mousemove", this.handleMouseMove);
     window.removeEventListener("mouseup", this.handleGlobalMouseUp);
   }
-
-  /**
-   * Checks if a ship fits on the board and does not touch other ships (also diagonally).
-   * Cells of the currently dragged ship are ignored.
-   * @author xslobok00
-   */
-  canPlaceShip = (startX, startY, size, isVertical, board) => {
-    if (!Array.isArray(board)) return false;
-
-    const { draggingShip } = this.state;
-
-    for (let i = 0; i < size; i++) {
-      const currentX = isVertical ? startX + i : startX;
-      const currentY = isVertical ? startY : startY + i;
-
-      // Ship cell is out of the board
-      if (!isInBounds(currentX, currentY)) return false;
-
-      // Any of 8 neighbours belongs to another ship
-      for (let dx = -1; dx <= 1; dx++) {
-        for (let dy = -1; dy <= 1; dy++) {
-          const checkX = currentX + dx;
-          const checkY = currentY + dy;
-          if (!isInBounds(checkX, checkY)) continue;
-
-          const cell = board[checkX]?.[checkY];
-          const isOtherShip = cell?.hasShip && !(draggingShip && cell.shipId === draggingShip.id);
-          if (isOtherShip) return false;
-        }
-      }
-    }
-
-    return true;
-  };
 
   /**
    * Takes a ship from the dock (it is hidden from the dock while dragging).
@@ -213,12 +160,12 @@ class GetReady extends React.Component {
     const colIndex = currentHoveredCell.y - (isVertical ? 0 : grabIndex);
 
     // Released on a wrong place
-    if (!this.canPlaceShip(rowIndex, colIndex, draggingShip.size, draggingShip.isVertical, boardData)) {
+    if (!canPlaceShip(rowIndex, colIndex, draggingShip.size, draggingShip.isVertical, boardData)) {
       this.returnShipToDock(draggingShip.id);
       return;
     }
 
-    const newBoard = boardData.map((row) => row.map((cell) => ({ ...cell })));
+    const newBoard = copyBoard(boardData);
     for (let i = 0; i < draggingShip.size; i++) {
       const currentX = draggingShip.isVertical ? rowIndex + i : rowIndex;
       const currentY = draggingShip.isVertical ? colIndex : colIndex + i;
@@ -290,7 +237,7 @@ class GetReady extends React.Component {
         isVertical = Math.random() < 0.5;
         startX = Math.floor(Math.random() * (isVertical ? BOARD_SIZE - ship.size + 1 : BOARD_SIZE));
         startY = Math.floor(Math.random() * (isVertical ? BOARD_SIZE : BOARD_SIZE - ship.size + 1));
-      } while (!this.canPlaceShip(startX, startY, ship.size, isVertical, board));
+      } while (!canPlaceShip(startX, startY, ship.size, isVertical, board));
 
       for (let i = 0; i < ship.size; i++) {
         const curX = isVertical ? startX + i : startX;
@@ -416,7 +363,6 @@ class GetReady extends React.Component {
             containerRef={this.boardRef}
             draggingShip={draggingShip}
             currentHoveredCell={currentHoveredCell}
-            canPlaceShip={this.canPlaceShip}
           />
 
           {/* Dragged ship that follows the cursor (xslobok00) */}
