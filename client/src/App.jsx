@@ -64,7 +64,9 @@ function App() {
         lobby.chatConnection
     );
 
-    const handleStartBattle = () => {
+    // author: xhaziyh00 - use the state from the /ready response, do not wait for the socket
+    const handleStartBattle = (_boardData, _ships, view) => {
+        lobby.setGame(view);
         navigate("/game");
     };
 
