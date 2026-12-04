@@ -179,9 +179,9 @@ class Battlefield extends React.Component {
       return { color: scannedCell.hasShip ? COLORS.valid : COLORS.radar };
     }
 
-    // Mine is being placed (green = free cell, red = occupied)
+    // Mine is being placed (green = free cell, red = occupied or already shot)
     if (!isOpponent && isMineHover) {
-      const isFree = !cell?.hasShip && !cell?.hasMine;
+      const isFree = !cell?.hasShip && !cell?.hasMine && !cell?.hit && !cell?.miss;
       return { color: isFree ? COLORS.valid : COLORS.invalid };
     }
 
