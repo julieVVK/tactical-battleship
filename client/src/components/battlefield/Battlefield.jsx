@@ -87,14 +87,6 @@ class Battlefield extends React.Component {
   };
 
   /**
-   * Cell click - shot at the opponent's cell.
-   * @author xslobok00
-   */
-  handleCellClick = (rowIndex, colIndex) => {
-    this.props.onCellClick?.(rowIndex, colIndex);
-  };
-
-  /**
    * Takes a ship from the dock. Native HTML5 drag is blocked (it freezes mouse events),
    * dragging is done with window mouse events in the parent.
    * @author xslobok00
@@ -239,7 +231,7 @@ class Battlefield extends React.Component {
         className={`cell ${isBlinking ? "blinking-ship" : ""}`}
         id={isOpponent ? `cell-${rowIndex}-${colIndex}` : undefined}
         key={`${LETTERS[rowIndex]}-${NUMBERS[colIndex]}`}
-        onClick={() => this.handleCellClick(rowIndex, colIndex)}
+        onClick={() => this.props.onCellClick?.(rowIndex, colIndex)}
         onMouseDown={(e) => {
           if (!canGrabShip) return;
           e.preventDefault();
