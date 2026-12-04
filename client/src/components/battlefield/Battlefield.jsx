@@ -9,6 +9,7 @@
 
 import React from "react";
 import { LETTERS, NUMBERS, GADGETS, BOARD_SIZE } from "../../constants";
+import { isInBounds, canPlaceShip } from "../../board.js";
 import BattleShip from "../battleship/BattleShip.jsx";
 import Button from "../button/Button.jsx";
 import EnemyShipsList from "../battleshipGame/EnemyShipsList.jsx";
@@ -38,12 +39,6 @@ const stripes = (alpha) => {
   const red = `rgba(235,94,94,${alpha})`;
   return `repeating-linear-gradient(45deg, ${red}, ${red} 6px, rgba(0,0,0,0) 6px, rgba(0,0,0,0) 12px)`;
 };
-
-/**
- * Returns true if the cell (row x, column y) is inside the board.
- * @author xhaziyh00
- */
-const isInBounds = (x, y) => x >= 0 && x < BOARD_SIZE && y >= 0 && y < BOARD_SIZE;
 
 /**
  * Returns true if two cells touch each other (same cell or one of 8 neighbours).
@@ -92,14 +87,6 @@ class Battlefield extends React.Component {
   };
 
   /**
-   * Cell click - shot at the opponent's cell.
-   * @author xslobok00
-   */
-  handleCellClick = (rowIndex, colIndex) => {
-    this.props.onCellClick?.(rowIndex, colIndex);
-  };
-
-  /**
    * Takes a ship from the dock. Native HTML5 drag is blocked (it freezes mouse events),
    * dragging is done with window mouse events in the parent.
    * @author xslobok00
@@ -119,7 +106,7 @@ class Battlefield extends React.Component {
 
     for (const row of boardData) {
       for (const cell of row) {
-        const isThisShip = String(cell?.shipId) === String(shipId);
+        const isThisShip = cell?.shipId === shipId;
         if (isThisShip && (cell.hit || cell.isScanned)) return false;
       }
     }
@@ -132,7 +119,7 @@ class Battlefield extends React.Component {
    * @author xslobok00, xhaziyh00
    */
   getPlacementPreview = (rowIndex, colIndex) => {
-    const { draggingShip, currentHoveredCell, canPlaceShip, boardData } = this.props;
+    const { draggingShip, currentHoveredCell, boardData } = this.props;
     const preview = { isUnderDraggingShip: false, isUnderShipZone: false, isInvalidPlace: false };
 
     // Nothing is dragged or cursor is outside the board
@@ -155,7 +142,7 @@ class Battlefield extends React.Component {
     }
 
     // Cell is in the ship zone - check if the ship can be placed
-    if (preview.isUnderShipZone && canPlaceShip) {
+    if (preview.isUnderShipZone) {
       const isStartInside = isInBounds(startX, startY);
       const canPlace = isStartInside && canPlaceShip(startX, startY, draggingShip.size, draggingShip.isVertical, boardData);
       preview.isInvalidPlace = !canPlace;
@@ -184,9 +171,9 @@ class Battlefield extends React.Component {
       return { color: scannedCell.hasShip ? COLORS.valid : COLORS.radar };
     }
 
-    // Mine is being placed (green = free cell, red = occupied)
+    // Mine is being placed (green = free cell, red = occupied or already shot)
     if (!isOpponent && isMineHover) {
-      const isFree = !cell?.hasShip && !cell?.hasMine;
+      const isFree = !cell?.hasShip && !cell?.hasMine && !cell?.hit && !cell?.miss;
       return { color: isFree ? COLORS.valid : COLORS.invalid };
     }
 
@@ -244,8 +231,7 @@ class Battlefield extends React.Component {
         className={`cell ${isBlinking ? "blinking-ship" : ""}`}
         id={isOpponent ? `cell-${rowIndex}-${colIndex}` : undefined}
         key={`${LETTERS[rowIndex]}-${NUMBERS[colIndex]}`}
-        onClick={() => this.handleCellClick(rowIndex, colIndex)}
-        onMouseEnter={(e) => this.props.onCellDragOver?.(e, rowIndex, colIndex)}
+        onClick={() => this.props.onCellClick?.(rowIndex, colIndex)}
         onMouseDown={(e) => {
           if (!canGrabShip) return;
           e.preventDefault();
@@ -376,8 +362,7 @@ class Battlefield extends React.Component {
             ))}
           </div>
 
-          {/* Leaving the grid resets the hovered cell */}
-          <div className="grid-container" ref={this.props.containerRef} onMouseLeave={() => this.props.onCellDragOver?.(null, null, null)}>
+          <div className="grid-container" ref={this.props.containerRef}>
             {LETTERS.map((_, rowIndex) => NUMBERS.map((_, colIndex) => this.renderCell(rowIndex, colIndex, shouldDraw)))}
           </div>
         </div>

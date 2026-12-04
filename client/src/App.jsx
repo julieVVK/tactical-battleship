@@ -52,7 +52,7 @@ function App() {
     }
 
     const [robotGame, setRobotGame] = useState(null);
-    const [robotFleet, setRobotFleet] = useState(null);
+    const [robotReady, setRobotReady] = useState(false);
     const [gameError, setGameError] = useState(null);
 
 
@@ -64,7 +64,9 @@ function App() {
         lobby.chatConnection
     );
 
-    const handleStartBattle = () => {
+    // author: xhaziyh00 - use the state from the /ready response, do not wait for the socket
+    const handleStartBattle = (view) => {
+        lobby.setGame(view);
         navigate("/game");
     };
 
@@ -80,14 +82,14 @@ function App() {
                 throw new Error(view.error?.message || "Could not create a robot game.");
             }
             setRobotGame(view);
-            setRobotFleet(null);
+            setRobotReady(false);
             navigate("/robot/ready");
         } catch (error) {
             setGameError(error.message);
         }
     }
 
-    async function handleStartRobotBattle(boardData, ships) {
+    async function handleStartRobotBattle(boardData) {
         setGameError(null);
         try {
             const board = boardData.map((row) => row.map((cell) => (cell.hasShip ? String(cell.shipId) : null)));
@@ -101,7 +103,7 @@ function App() {
                 throw new Error(view.error?.message || "Could not submit your fleet.");
             }
             setRobotGame(view);
-            setRobotFleet({boardData, ships});
+            setRobotReady(true);
             navigate("/robot/game");
         } catch (error) {
             setGameError(error.message);
@@ -194,7 +196,7 @@ function App() {
                 path="/robot/ready"
                 element={
                     robotGame ? (
-                        robotFleet ? (
+                        robotReady ? (
                             <Navigate to="/robot/game" replace />
                         ) : (
                             <GetReady onStartBattle={handleStartRobotBattle} gameError={gameError}
@@ -208,11 +210,9 @@ function App() {
             <Route
                 path="/robot/game"
                 element={
-                    robotGame && robotFleet ? (
+                    robotGame && robotReady ? (
                         <BattleshipGame
                             key={robotGame.id}
-                            initialBoardData={robotFleet.boardData}
-                            myShips={robotFleet.ships}
                             gameState={robotGame}
                             turnPlayerId={robotGame.turnPlayerId}
                             onActionDone={refreshRobotGame}
