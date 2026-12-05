@@ -43,7 +43,7 @@ function ProfileMenu() {
 
 
     return (
-        <div className="profile-menu main-page-profile" ref={containerRef}>
+        <div className="profile-menu" ref={containerRef}>
             <button
                 className="profile-menu-toggle"
                 type="button"

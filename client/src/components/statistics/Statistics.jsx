@@ -387,7 +387,7 @@ export default function StatisticsPage({userId}) {
         <div className="statistic-overall-body">
 
           {/* Victory ratio displayed as "4 out of 5" */}
-          <div className="statistic-ratio">
+          <div>
             <div className="statistic-ratio-value">
               {t('stats.ratio', {count: ratioOutOf5})}
             </div>
@@ -440,7 +440,7 @@ export default function StatisticsPage({userId}) {
       </div>
 
       {/* Recent matches section */}
-      <div className="statistic-recent-matches">
+      <div>
 
         <div className="statistic-recent-header">
           <h2 className="statistic-recent-title">{t('stats.recent')}</h2>
@@ -457,7 +457,7 @@ export default function StatisticsPage({userId}) {
           <div className="statistic-match-row statistic-match-row--head">
             <div>{t('stats.date')}</div>
             <div>{t('stats.result')}</div>
-            <div className="statistic-moves-heading">{t('stats.moves')}</div>
+            <div>{t('stats.moves')}</div>
           </div>
 
           {/* Create one row for every match returned by the backend */}
@@ -500,61 +500,61 @@ export default function StatisticsPage({userId}) {
 
                 <div className="statistic-match-actions">
 
-  {/* Match note */}
-  <form
-    className="statistic-match-note"
-    onSubmit={event => saveMatchNote(event, match)}
-  >
-    <label htmlFor={`match-note-${match.gameId}`}>
-      {t('stats.noteLabel')}
-    </label>
+                  {/* Match note */}
+                  <form
+                    className="statistic-match-note"
+                    onSubmit={event => saveMatchNote(event, match)}
+                  >
+                    <label htmlFor={`match-note-${match.gameId}`}>
+                      {t('stats.noteLabel')}
+                    </label>
 
-    <div className="statistic-match-note-fields">
-      <textarea
-        id={`match-note-${match.gameId}`}
-        value={noteDrafts[match.gameId] ?? match.note ?? ''}
-        maxLength={500}
-        placeholder={t('stats.notePlaceholder')}
-        onChange={event => setNoteDrafts(previousDrafts => ({
-          ...previousDrafts,
-          [match.gameId]: event.target.value,
-        }))}
-      />
+                    <div className="statistic-match-note-fields">
+                      <textarea
+                        id={`match-note-${match.gameId}`}
+                        value={noteDrafts[match.gameId] ?? match.note ?? ''}
+                        maxLength={500}
+                        placeholder={t('stats.notePlaceholder')}
+                        onChange={event => setNoteDrafts(previousDrafts => ({
+                          ...previousDrafts,
+                          [match.gameId]: event.target.value,
+                        }))}
+                      />
 
-      <button
-        type="submit"
-        className="statistic-match-action statistic-match-save"
-        disabled={isPending || pendingMatchAction !== null}
-      >
-        {t('stats.saveNote')}
-      </button>
-    </div>
-  </form>
+                      <button
+                        type="submit"
+                        className="statistic-match-action statistic-match-save"
+                        disabled={isPending || pendingMatchAction !== null}
+                      >
+                        {t('stats.saveNote')}
+                      </button>
+                    </div>
+                  </form>
 
-    {/* Match actions */}
-    <div className="statistic-match-footer">
-      <button
-        type="button"
-        className="statistic-match-action"
-        aria-pressed={match.favorite}
-        disabled={isPending || pendingMatchAction !== null}
-        onClick={() => toggleFavorite(match)}
-      >
-        {match.favorite ? '★' : '☆'}{' '}
-        {t(match.favorite ? 'stats.unfavorite' : 'stats.favorite')}
-      </button>
+                  {/* Match actions */}
+                  <div className="statistic-match-footer">
+                    <button
+                      type="button"
+                      className="statistic-match-action"
+                      aria-pressed={match.favorite}
+                      disabled={isPending || pendingMatchAction !== null}
+                      onClick={() => toggleFavorite(match)}
+                    >
+                      {match.favorite ? '★' : '☆'}{' '}
+                      {t(match.favorite ? 'stats.unfavorite' : 'stats.favorite')}
+                    </button>
 
-      <button
-        type="button"
-        className="statistic-match-action statistic-match-action--delete"
-        disabled={isPending || pendingMatchAction !== null}
-        onClick={() => deleteMatch(match)}
-      >
-        {t('stats.deleteMatch')}
-      </button>
-    </div>
+                    <button
+                      type="button"
+                      className="statistic-match-action statistic-match-action--delete"
+                      disabled={isPending || pendingMatchAction !== null}
+                      onClick={() => deleteMatch(match)}
+                    >
+                      {t('stats.deleteMatch')}
+                    </button>
+                  </div>
 
-  </div>
+                </div>
 
               </div>
             );
@@ -563,9 +563,7 @@ export default function StatisticsPage({userId}) {
         </div>
 
         {error &&
-          <p role="alert" style={{"display": "flex",
-          "margin": "15px",
-          justifyContent: "center"}}>
+          <p role="alert" style={{display: "flex", margin: "15px", justifyContent: "center"}}>
             {t(error)}
           </p>
         }

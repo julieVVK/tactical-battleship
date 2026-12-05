@@ -18,12 +18,11 @@
 
   font-size: 13px;
 
-  border: 1px solid #7893a2;
+  border: 1px solid var(--chat-border);
   border-radius: 12px;
 
   background-color: #d6d6d6;
   color: #000000;
-  border-color: var(--chat-border);
 }
 
 .chat-panel__header {
@@ -33,7 +32,6 @@
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
 }
 
 .chat-panel__header h2 {
@@ -50,7 +48,6 @@
   min-height: 0;
   height: auto;
   padding: 8px;
-  gap: 8px;
   overflow-y: auto;
 
   display: flex;
@@ -112,7 +109,6 @@
 
 .chat-panel__message--own {
   align-self: flex-end;
-  background: rgba(255, 255, 255, 0.85);
   background-color: #ffffff;
 }
 

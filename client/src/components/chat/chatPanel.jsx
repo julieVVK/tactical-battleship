@@ -81,7 +81,7 @@ async function handleDelete(messageId) {
       >
         {loading && <p>{t("chat.loading")}</p>}
         {connected && !loading && messages.length === 0 && (
-          <p className="chat-panel__empty">
+          <p>
             {t("chat.empty")}
           </p>
         )}

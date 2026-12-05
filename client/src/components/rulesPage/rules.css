@@ -118,16 +118,6 @@
   );
 }
 
-.ship-cells[data-cells="1"] { width: 28px; }
-.ship-cells[data-cells="2"] { width: 56px; }
-.ship-cells[data-cells="3"] { width: 84px; }
-.ship-cells[data-cells="4"] { width: 112px; }
-
-.ship-cells {
-  display: flex;
-  gap: 0px;
-}
-
 .ship-cell {
   width: 28px;
   height: 28px;
