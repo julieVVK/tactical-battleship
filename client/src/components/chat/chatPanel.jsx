@@ -1,3 +1,5 @@
+// File was created by Yuliia Vovk
+
 import { useEffect, useId, useRef, useState } from "react";
 import { useLanguage } from "../../i18n/useLanguage.js";
 import "./chatPanel.css";
@@ -79,7 +81,7 @@ async function handleDelete(messageId) {
       >
         {loading && <p>{t("chat.loading")}</p>}
         {connected && !loading && messages.length === 0 && (
-          <p className="chat-panel__empty">
+          <p>
             {t("chat.empty")}
           </p>
         )}

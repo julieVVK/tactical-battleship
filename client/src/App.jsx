@@ -1,6 +1,6 @@
 /* @authors:
     Yuliia Vovk: React Router
-    Haziy Hosha: player board data passing
+    Haziy Heorhiy: player board data passing
     Vladyslav Doroshenko: React Router
 */
 
@@ -53,7 +53,7 @@ function App() {
     }
 
     const [robotGame, setRobotGame] = useState(null)
-    const [robotFleet, setRobotFleet] = useState(null)
+    const [robotReady, setRobotReady] = useState(false)
     const [gameError, setGameError] = useState(null)
 
     const lobby = useLobby(user.id)
@@ -135,7 +135,7 @@ function App() {
     if (user.status === "error") {
         return (
             <div role="alert">
-                <p>{t(user.error)}</p>
+                <p>{user.error}</p>
                 <button type="button" onClick={retryUser}>
                     {t("connection.retry")}
                 </button>

@@ -86,7 +86,7 @@ export default function Settings() {
         */}
         <div className="settings-sound">
 
-          <h3 className="sound-title">{t('settings.sound')}</h3>
+          <h3>{t('settings.sound')}</h3>
 
           <div className="button-group">
 
@@ -119,7 +119,7 @@ export default function Settings() {
 
         <div className="settings-language">
 
-          <h3 className="language-title">{t('settings.language')}</h3>
+          <h3>{t('settings.language')}</h3>
 
           <div className="form-group">
 
@@ -145,7 +145,7 @@ export default function Settings() {
         {/* TODO: maybe refactor this whole section to a separate window or smth???
                   so the user know EXACTLY where to change things */}
         <div className="settings-account">
-          <h3 className="account-title">{t('settings.account')}</h3>
+          <h3>{t('settings.account')}</h3>
 
           <form onSubmit={handleSaveProfile} className="account-form">
 
@@ -227,7 +227,7 @@ export default function Settings() {
                  check handleUpdatePassword() to\do for further work */}
 
         <div className="settings-password">
-          <h3 className="password-title">{t('password.title')}</h3>
+          <h3>{t('password.title')}</h3>
           <form onSubmit={handleUpdatePassword} className="password-form">
 
             <div className="form-group">

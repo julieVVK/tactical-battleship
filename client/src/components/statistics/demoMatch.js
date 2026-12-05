@@ -1,6 +1,6 @@
 // author: Marie Pindorová
 // sample match for statistics demonstration
-// manipulations with this sample change pnlu React component state, not a server-side model
+// manipulations with this sample change only React component state, not a server-side model
 
 export const DEMO_MATCH = {
   gameId: 'DEMO01',

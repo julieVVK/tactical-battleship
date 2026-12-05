@@ -69,8 +69,7 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                 <div className="main-page-content">
                     <h1 className="main-page-title">{t("app.title")}</h1>
                     {(error || connectionError || gameError) && (
-                        <p role="alert"
-                           className="lobby-message">
+                        <p role="alert">
                            {error || connectionError ? t(error || connectionError) : gameError}</p>
                     )}
 
@@ -165,7 +164,7 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                                         required
                                     />
 
-                                    <p className="lobby-hint">
+                                    <p>
                                         {t("lobby.hint")}
                                     </p>
 
@@ -215,10 +214,11 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                                         {t("lobby.copyLink")}
                                     </Button>
 
-                                    <p className="lobby-hint">
+                                    <p>
                                         {t("lobby.shareHint")}
                                     </p>
-                                    <p role="status" className="lobby-waiting">{t("lobby.waiting")}</p>
+                                    {message && <p role="status">{message}</p>}
+                                    <p role="status">{t("lobby.waiting")}</p>
                                 </div>
                             </div>
                         </>

@@ -120,9 +120,9 @@
 }
 
 @keyframes blink-ship {
-  0% { opacity: 1; box-shadow: inset 0 0 10px #0096ff; }
-  50% { opacity: 0.5; box-shadow: inset 0 0 25px #0096ff; }
-  100% { opacity: 1; box-shadow: inset 0 0 10px #0096ff; }
+  0% { opacity: 1; box-shadow: inset 0 0 10px var(--relocate-highlight); }
+  50% { opacity: 0.5; box-shadow: inset 0 0 25px var(--relocate-highlight); }
+  100% { opacity: 1; box-shadow: inset 0 0 10px var(--relocate-highlight); }
 }
 .blinking-ship {
   animation: blink-ship 1.5s infinite !important;

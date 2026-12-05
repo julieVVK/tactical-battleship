@@ -1,3 +1,5 @@
+/* File was created by Yuliia Vovk */
+
 .chat-panel {
   position: static;
   transform: none;
@@ -16,12 +18,11 @@
 
   font-size: 13px;
 
-  border: 1px solid #7893a2;
+  border: 1px solid var(--chat-border);
   border-radius: 12px;
 
   background-color: #d6d6d6;
   color: #000000;
-  border-color: #969da3;
 }
 
 .chat-panel__header {
@@ -31,7 +32,6 @@
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
 }
 
 .chat-panel__header h2 {
@@ -48,7 +48,6 @@
   min-height: 0;
   height: auto;
   padding: 8px;
-  gap: 8px;
   overflow-y: auto;
 
   display: flex;
@@ -84,8 +83,8 @@
   border: 1px solid #7893a2;
   border-radius: 6px;
   font: inherit;
-  background-color: #f5f5f5;
-  color: #303840;
+  background-color: var(--chat-control-bg);
+  color: var(--chat-control-text);
 }
 
 .chat-panel__actions button {
@@ -110,7 +109,6 @@
 
 .chat-panel__message--own {
   align-self: flex-end;
-  background: rgba(255, 255, 255, 0.85);
   background-color: #ffffff;
 }
 
@@ -144,10 +142,10 @@
 
 .chat-panel__message-actions button {
   padding: 3px 8px;
-  border: 1px solid #969da3;
+  border: 1px solid var(--chat-border);
   border-radius: 5px;
-  background: #f5f5f5;
-  color: #303840;
+  background: var(--chat-control-bg);
+  color: var(--chat-control-text);
   font: inherit;
   font-size: 11px;
   cursor: pointer;
@@ -170,10 +168,10 @@
   width: 100%;
   min-height: 65px;
   padding: 6px;
-  border: 1px solid #969da3;
+  border: 1px solid var(--chat-border);
   border-radius: 5px;
-  background: #f5f5f5;
-  color: #303840;
+  background: var(--chat-control-bg);
+  color: var(--chat-control-text);
   font: inherit;
   resize: vertical;
 }

@@ -187,6 +187,7 @@ File was created by Vladyslav Doroshenko
 
 .lobby-generated-code {
     display: flex;
+    position: relative;
     align-items: center;
     justify-content: center;
     width: 100%;
@@ -200,10 +201,6 @@ File was created by Vladyslav Doroshenko
 .lobby-generated-code:active:not(:disabled) {
     transform: scale(0.94);
     transition: transform 90ms ease-out;
-}
-
-.lobby-generated-code {
-    position: relative;
 }
 
 .lobby-copy-icon {
