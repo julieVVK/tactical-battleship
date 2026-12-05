@@ -15,29 +15,10 @@ import Header from "../header/Header.jsx";
 import Battlefield from "../battlefield/Battlefield.jsx";
 import Battleship from "../battleship/BattleShip.jsx";
 import { SHIPS_CONFIG, BOARD_SIZE } from "../../constants.js";
+import { createEmptyBoard, copyBoard, canPlaceShip, liftShip, getGrabOffset } from "../../board.js";
 import "../battlefield/battlefield.css";
 
 const DRAG_PREVIEW_OFFSET = 15;
-
-/**
- * Creates an empty board (no ships, no shots).
- * @author xhaziyh00
- */
-const createEmptyBoard = () =>
-  Array.from({ length: BOARD_SIZE }, () =>
-    Array.from({ length: BOARD_SIZE }, () => ({
-      hasShip: false,
-      shipId: null,
-      hit: false,
-      miss: false,
-    })),
-  );
-
-/**
- * Returns true if the cell (row x, column y) is inside the board.
- * @author xhaziyh00
- */
-const isInBounds = (x, y) => x >= 0 && x < BOARD_SIZE && y >= 0 && y < BOARD_SIZE;
 
 /**
  * Fleet setup screen component.
@@ -86,40 +67,6 @@ class GetReady extends React.Component {
   }
 
   /**
-   * Checks if a ship fits on the board and does not touch other ships (also diagonally).
-   * Cells of the currently dragged ship are ignored.
-   * @author xslobok00
-   */
-  canPlaceShip = (startX, startY, size, isVertical, board) => {
-    if (!Array.isArray(board)) return false;
-
-    const { draggingShip } = this.state;
-
-    for (let i = 0; i < size; i++) {
-      const currentX = isVertical ? startX + i : startX;
-      const currentY = isVertical ? startY : startY + i;
-
-      // Ship cell is out of the board
-      if (!isInBounds(currentX, currentY)) return false;
-
-      // Any of 8 neighbours belongs to another ship
-      for (let dx = -1; dx <= 1; dx++) {
-        for (let dy = -1; dy <= 1; dy++) {
-          const checkX = currentX + dx;
-          const checkY = currentY + dy;
-          if (!isInBounds(checkX, checkY)) continue;
-
-          const cell = board[checkX]?.[checkY];
-          const isOtherShip = cell?.hasShip && !(draggingShip && cell.shipId === draggingShip.id);
-          if (isOtherShip) return false;
-        }
-      }
-    }
-
-    return true;
-  };
-
-  /**
    * Takes a ship from the dock (it is hidden from the dock while dragging).
    * @author xslobok00
    */
@@ -137,25 +84,6 @@ class GetReady extends React.Component {
       myShips: updatedShips,
       mousePos: { x: e.clientX, y: e.clientY },
     });
-  };
-
-  /**
-   * Remembers the hovered cell. Called with e === null when the cursor leaves the grid.
-   * @author xslobok00
-   */
-  handleCellDragOver = (e, rowIndex, colIndex) => {
-    // Cursor left the grid
-    if (e === null) {
-      this.setState({ currentHoveredCell: null });
-      return;
-    }
-    e.preventDefault();
-
-    const { currentHoveredCell } = this.state;
-    const isSameCell = currentHoveredCell?.x === rowIndex && currentHoveredCell?.y === colIndex;
-    if (!isSameCell) {
-      this.setState({ currentHoveredCell: { x: rowIndex, y: colIndex } });
-    }
   };
 
   /**
@@ -213,12 +141,12 @@ class GetReady extends React.Component {
     const colIndex = currentHoveredCell.y - (isVertical ? 0 : grabIndex);
 
     // Released on a wrong place
-    if (!this.canPlaceShip(rowIndex, colIndex, draggingShip.size, draggingShip.isVertical, boardData)) {
+    if (!canPlaceShip(rowIndex, colIndex, draggingShip.size, draggingShip.isVertical, boardData)) {
       this.returnShipToDock(draggingShip.id);
       return;
     }
 
-    const newBoard = boardData.map((row) => row.map((cell) => ({ ...cell })));
+    const newBoard = copyBoard(boardData);
     for (let i = 0; i < draggingShip.size; i++) {
       const currentX = draggingShip.isVertical ? rowIndex + i : rowIndex;
       const currentY = draggingShip.isVertical ? colIndex : colIndex + i;
@@ -290,13 +218,13 @@ class GetReady extends React.Component {
         isVertical = Math.random() < 0.5;
         startX = Math.floor(Math.random() * (isVertical ? BOARD_SIZE - ship.size + 1 : BOARD_SIZE));
         startY = Math.floor(Math.random() * (isVertical ? BOARD_SIZE : BOARD_SIZE - ship.size + 1));
-      } while (!this.canPlaceShip(startX, startY, ship.size, isVertical, board));
+      } while (!canPlaceShip(startX, startY, ship.size, isVertical, board));
 
       for (let i = 0; i < ship.size; i++) {
         const curX = isVertical ? startX + i : startX;
         const curY = isVertical ? startY : startY + i;
         board[curX][curY].hasShip = true;
-        board[curX][curY].shipId = String(ship.id);
+        board[curX][curY].shipId = ship.id;
       }
 
       return { ...ship, isVertical, isPlaced: true };
@@ -314,38 +242,16 @@ class GetReady extends React.Component {
    * @author xslobok00
    */
   handlePlacedShipDragStart = (e, rowIndex, colIndex) => {
-    const { boardData, myShips } = this.state;
+    const lifted = liftShip(this.state.boardData, rowIndex, colIndex);
+    if (!lifted) return;
 
-    const targetShipId = boardData[rowIndex]?.[colIndex]?.shipId;
-    if (!targetShipId) return;
+    const ship = this.state.myShips.find((s) => s.id === lifted.shipId);
+    if (!ship) return;
 
-    // ids can be strings or numbers, so compare them as strings
-    const isTargetShip = (id) => String(id) === String(targetShipId);
-
-    const originalShip = myShips.find((s) => isTargetShip(s.id));
-    if (!originalShip) return;
-
-    const shipCells = [];
-    const newBoard = boardData.map((row, r) =>
-      row.map((cell, c) => {
-        if (isTargetShip(cell.shipId)) {
-          shipCells.push({ row: r, col: c });
-          return { hasShip: false, shipId: null, hit: false, miss: false };
-        }
-        return { ...cell };
-      }),
-    );
-
-    const grabIndex = shipCells.findIndex(({ row, col }) => row === rowIndex && col === colIndex);
-    const rect = e.currentTarget.getBoundingClientRect();
     this.setState({
-      boardData: newBoard,
-      myShips: myShips.map((s) => (isTargetShip(s.id) ? { ...s, isPlaced: true } : s)),
-      draggingShip: { ...originalShip, isPlaced: true, grabIndex },
-      dragOffset: {
-        x: e.clientX - rect.left + (originalShip.isVertical ? 0 : grabIndex * rect.width),
-        y: e.clientY - rect.top + (originalShip.isVertical ? grabIndex * rect.height : 0),
-      },
+      boardData: lifted.board,
+      draggingShip: { ...ship, grabIndex: lifted.grabIndex },
+      dragOffset: getGrabOffset(e, ship.isVertical, lifted.grabIndex),
       currentHoveredCell: { x: rowIndex, y: colIndex },
       mousePos: { x: e.clientX, y: e.clientY },
     });
@@ -383,7 +289,7 @@ class GetReady extends React.Component {
         return;
       }
 
-      this.props.onStartBattle?.(boardData, ships, await response.json());
+      this.props.onStartBattle?.(await response.json());
     } catch (err) {
       console.error("Network error on ready up", err);
       alert(err.message);
@@ -410,13 +316,11 @@ class GetReady extends React.Component {
             ships={myShips}
             boardData={boardData}
             onShipDragStart={this.handleShipDragStart}
-            onCellDragOver={this.handleCellDragOver}
             onPlacedShipDragStart={this.handlePlacedShipDragStart}
             onStartBattle={this.handleReadyToGo}
             containerRef={this.boardRef}
             draggingShip={draggingShip}
             currentHoveredCell={currentHoveredCell}
-            canPlaceShip={this.canPlaceShip}
           />
 
           {/* Dragged ship that follows the cursor (xslobok00) */}
