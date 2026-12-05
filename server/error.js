@@ -1,9 +1,9 @@
 // File was created by Vladyslav Doroshenko
 
 export default function fail(code, message) {
-    const error = new Error(message);
+    const error = new Error(message)
 
-    error.code = code;
+    error.code = code
 
-    throw error;
+    throw error
 }

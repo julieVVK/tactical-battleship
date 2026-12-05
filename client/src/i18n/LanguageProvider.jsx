@@ -23,7 +23,6 @@ function LanguageProvider({ children }) {
     const [dictionary, setDictionary] = useState(null)
     const [error, setError] = useState(null)
 
-
     // ask the server for the dictionary and show it
     async function setLanguage(language) {
         const response = await getDictionary(language)
@@ -35,12 +34,12 @@ function LanguageProvider({ children }) {
     // load the language list and the saved language
     useEffect(() => {
         getLanguages()
-          .then((languages) => {
-            setLanguages(languages)
-          })
-          .catch(() => {
-              setError({status: "500", message: "unable to get dictionaries, server is down"})
-          })
+            .then((languages) => {
+                setLanguages(languages)
+            })
+            .catch(() => {
+                setError({status: "500", message: "unable to get dictionaries, server is down"})
+            })
 
         setLanguage(getSavedLanguage()).catch(() => {
             setError({status: "500", message: "unable to get dictionaries, server is down"})
@@ -70,10 +69,13 @@ function LanguageProvider({ children }) {
     // Bad architecture decision, but in our case uptime is 100%
     if (error)
         return (
-            <div style={{display: "grid",
+            <div style={{
+                display: "grid",
                 placeItems: "center",
-                minHeight: "100vh"}}>
-                    <h1>Error {error.status}: Server is down</h1>
+                minHeight: "100vh"
+            }}>
+
+                <h1>Error {error.status}: Server is down</h1>
             </div>
         )
 

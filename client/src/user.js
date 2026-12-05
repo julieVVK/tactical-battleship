@@ -1,25 +1,25 @@
 // File was created by Vladyslav Doroshenko
 
-let pendingUser;
+let pendingUser
 
 // Share the guest request when StrictMode runs the startup effect twice.
 export function initializeUser() {
     if (!pendingUser) {
         pendingUser = createGuest().finally(() => {
-            pendingUser = null;
-        });
+            pendingUser = null
+        })
     }
-    return pendingUser;
+    return pendingUser
 }
 
 async function createGuest() {
     const response = await fetch('/api/createUser', {
         method: 'POST',
-    });
+    })
 
     if (!response.ok) {
-        throw new Error('Failed to create a guest.');
+        throw new Error('Failed to create a guest.')
     }
 
-    return response.json();
+    return response.json()
 }

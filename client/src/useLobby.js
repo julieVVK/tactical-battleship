@@ -22,12 +22,12 @@ const lobbyErrors = {
 export function useLobby(userId) {
     const {pathname} = useLocation()
 
-    const [game, setGame] =               useState(null)
+    const [game, setGame] = useState(null)
     const [pending, setPending] = useState(false)
-    const [error, setError] =       useState('')
+    const [error, setError] = useState('')
     const [previousPathname, setPreviousPathname] = useState(pathname)
-    const [connectionError, setConnectionError] =   useState('')
-    const [chatConnection, setChatConnection] =           useState(null);
+    const [connectionError, setConnectionError] = useState('')
+    const [chatConnection, setChatConnection] = useState(null)
     const requestPending = useRef(false)
 
     const gameId = game?.id
@@ -37,68 +37,65 @@ export function useLobby(userId) {
     }
 
     useEffect(() => {
-        setChatConnection(null);
+        setChatConnection(null)
 
         if (!userId || !gameId)
-            return;
+            return
 
         let disposed = false
         const socket = io({
             auth: {userId},
             autoConnect: false,
             reconnection: true,
-        });
+        })
 
         socket.on('game:state', view => {
             if (!disposed && view.id === gameId) {
-                setGame(view);
+                setGame(view)
             }
-        });
+        })
 
-        socket.on('connect', () =>
-        {
-            socket.timeout(5000).emit('game:subscribe', {gameId}, (error, result) =>
-            {
-                if (disposed || !socket.connected) return;
+        socket.on('connect', () => {
+            socket.timeout(5000).emit('game:subscribe', {gameId}, (error, result) => {
+                if (disposed || !socket.connected) return
                 if (error || !result?.ok) {
-                    setChatConnection(null);
+                    setChatConnection(null)
                     setConnectionError(error
                         ? 'lobby.subscribeFailed'
-                        : lobbyErrors[result.error.code] ?? 'lobby.subscribeFailed');
+                        : lobbyErrors[result.error.code] ?? 'lobby.subscribeFailed')
 
-                    return;
+                    return
                 }
-                setConnectionError('');
-                setChatConnection({socket, gameId, userId});
-            });
-        });
+                setConnectionError('')
+                setChatConnection({socket, gameId, userId})
+            })
+        })
 
-        socket.on('connect_error', () =>
-        {
-            if (disposed) return;
-            setChatConnection(null);
-            setConnectionError('lobby.connectFailed');
-        });
+        socket.on('connect_error', () => {
+            if (disposed) return
+            setChatConnection(null)
+            setConnectionError('lobby.connectFailed')
+        })
 
-        socket.on('disconnect', () =>
-        {
-            if (disposed) return;
-            setChatConnection(null);
-            setConnectionError('lobby.connectionLost');
-        });
+        socket.on('disconnect', () => {
+            if (disposed) return
+            setChatConnection(null)
+            setConnectionError('lobby.connectionLost')
+        })
 
-        socket.connect();
+        socket.connect()
 
         return () => {
-            disposed = true;
-            socket.removeAllListeners();
-            socket.disconnect();
-        };
-
-    }, [userId, gameId]);
+            disposed = true
+            socket.removeAllListeners()
+            socket.disconnect()
+        }
+    }, [userId, gameId])
 
     async function openLobby(code) {
-        if (!userId || pending || requestPending.current) return null
+        if (!userId || pending || requestPending.current)
+            return null
+
         requestPending.current = true
         setPending(true)
         setError('')

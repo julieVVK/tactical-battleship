@@ -1,5 +1,5 @@
 // File was created by Vladyslav Doroshenko
 
-import {createContext} from 'react';
+import {createContext} from 'react'
 
-export const LanguageContext = createContext(null);
+export const LanguageContext = createContext(null)

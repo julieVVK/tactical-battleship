@@ -199,39 +199,39 @@ export const createGame = (userId) => {
  * Automatically plays the robot turn.
  */
 export const playRobotTurn = (gameId) => {
-    const game = games.get(normalizeGameId(gameId));
+    const game = games.get(normalizeGameId(gameId))
 
     if (!game || !game.robotPlayerId || game.phase !== 'battle')
     {
-        return;
+        return
     }
 
-    const robot = game.players.find(player => player.id === game.robotPlayerId);
+    const robot = game.players.find(player => player.id === game.robotPlayerId)
 
     if (!robot)
     {
-        return;
+        return
     }
 
     // shoot while it is the robot's turn
     while (game.phase === 'battle' && game.turnPlayerId === robot.id)
     {
         // choose a target using the robot's remembered targets
-        const shot = chooseRobotShot(robot.shots, getRobotTargets(game.id));
+        const shot = chooseRobotShot(robot.shots, getRobotTargets(game.id))
 
         // stop if no available cells remain
         if (!shot)
         {
-            break;
+            break
         }
 
         // fire the shot
-        const result = fireShot(game.id, robot.id, shot.row, shot.col);
+        const result = fireShot(game.id, robot.id, shot.row, shot.col)
 
         // update the robot's targeting strategy
-        updateRobotAfterShot(game.id, result, robot.shots);
+        updateRobotAfterShot(game.id, result, robot.shots)
     }
-};
+}
 
 
 export const unreadyPlayer = (gameId, userId) => {
@@ -306,7 +306,8 @@ export const fireShot = (gameId, userId, row, col) => {
     const shot = hitCell(game, player, opponent, row, col)
 
     if (opponent.mine && !opponent.mine.triggered &&
-        opponent.mine.row === row && opponent.mine.col === col) {
+        opponent.mine.row === row && opponent.mine.col === col)
+    {
         opponent.mine.triggered = true
         shot.mineTriggered = true
 

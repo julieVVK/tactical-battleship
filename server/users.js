@@ -3,7 +3,7 @@
 import crypto from "node:crypto"
 import fail from "./error.js"
 
-const users = new Map();
+const users = new Map()
 
 /* ==========- USER OBJECT -========== */
 // const user = {

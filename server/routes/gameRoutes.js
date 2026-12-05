@@ -9,41 +9,41 @@ import fail from "../error.js"
 export default function createGameRouter(io) {
     const router = Router()
 
-    router.post('/createGames', (req, res) => {
+    router.post("/createGames", (req, res) => {
         const userId = req.get("userId")
         const localGame = game.createGame(userId)
 
         publishGame(io, localGame.id)
 
         return res.status(200).json(game.getGameForPlayer(localGame.id, userId))
-    });
+    })
 
 
     // create a new game against the robot
-    router.post('/createRobotGame', (req, res) => {
-        const userId = req.get("userId");
+    router.post("/createRobotGame", (req, res) => {
+        const userId = req.get("userId")
 
         // create the game and generate the robot's fleet
-        const localGame = game.createRobotGame(userId);
+        const localGame = game.createRobotGame(userId)
 
         // notify connected client about the new game
-        publishGame(io, localGame.id);
+        publishGame(io, localGame.id)
 
         // return the game state
         return res.status(200).json(
             game.getGameForPlayer(localGame.id, userId)
-        );
-    });
+        )
+    })
 
 
-    router.post('/games/:gameId/join', (req, res) => {
+    router.post("/games/:gameId/join", (req, res) => {
         const userId = req.get("userId")
         const gameId = req.params.gameId
 
         const response = game.joinGame(gameId, userId)
         publishGame(io, gameId)
         return res.status(200).json(response)
-    });
+    })
 
 
     router.post("/games/:gameId/ready", (req, res) => {
@@ -57,7 +57,7 @@ export default function createGameRouter(io) {
         const response = game.readyPlayer(gameId, userId, board)
         publishGame(io, gameId)
         return res.status(200).json(response)
-    });
+    })
 
 
     router.post("/games/:gameId/unready", (req, res) => {
@@ -67,7 +67,7 @@ export default function createGameRouter(io) {
         const response = game.unreadyPlayer(gameId, userId)
         publishGame(io, gameId)
         return res.status(200).json(response)
-    });
+    })
 
 
     router.post("/games/:gameId/shots", (req, res) => {
