@@ -4,110 +4,110 @@
     Vladyslav Doroshenko: React Router
 */
 
-import MainPage from "./components/mainPage/MainPage.jsx";
-import Settings from "./components/settings/Settings.jsx";
-import Rules from "./components/rulesPage/Rules.jsx";
-import GetReady from "./components/battleshipGame/BattleshipGetReady.jsx";
-import BattleshipGame from "./components/battleshipGame/BattleshipGame.jsx";
-import StatisticsPage from "./components/statistics/Statistics.jsx";
-import { useEffect, useState } from "react";
-import { initializeUser } from "./user.js";
-import { Navigate, Routes, Route, useNavigate } from "react-router";
-import { useLobby } from "./useLobby.js";
-import { useLanguage } from "./i18n/useLanguage.js";
-import { useChat } from "./useChat.js";
-import ChatPanel from "./components/chat/chatPanel.jsx";
+import MainPage from "./components/mainPage/MainPage.jsx"
+import Settings from "./components/settings/Settings.jsx"
+import Rules from "./components/rulesPage/Rules.jsx"
+import GetReady from "./components/battleshipGame/BattleshipGetReady.jsx"
+import BattleshipGame from "./components/battleshipGame/BattleshipGame.jsx"
+import StatisticsPage from "./components/statistics/Statistics.jsx"
+import { useEffect, useState } from "react"
+import { initializeUser } from "./user.js"
+import { Navigate, Routes, Route, useNavigate } from "react-router"
+import { useLobby } from "./useLobby.js"
+import { useLanguage } from "./i18n/useLanguage.js"
+import { useChat } from "./useChat.js"
+import ChatPanel from "./components/chat/chatPanel.jsx"
 
 function App() {
-    const { t } = useLanguage();
-    const navigate = useNavigate();
-    const [user, setUser] = useState({ status: "loading", error: null });
+    const { t } = useLanguage()
+    const navigate = useNavigate()
+    const [user, setUser] = useState({ status: "loading", error: null })
 
     // author: Vladyslav Doroshenko
     // Create random user
     useEffect(() => {
         if (user.status !== "loading")
-            return;
+            return
 
         // Ignore this effect's result after cleanup. The request itself still runs.
-        let cancelled = false;
+        let cancelled = false
 
         initializeUser()
             .then((guest) => {
-                if (cancelled) return;
-                setUser({status: "ready", error: null, id: guest.id});
+                if (cancelled)
+                    return
+                setUser({status: "ready", error: null, id: guest.id})
             }).catch((error) => {
                 if (cancelled)
-                    return;
-                setUser({status: "error", error: error.message});
-            });
+                    return
+                setUser({status: "error", error: error.message})
+            })
 
         return () => {
-            cancelled = true;
-        };
-    }, [user.status]);
+            cancelled = true
+        }
+    }, [user.status])
 
     function retryUser() {
-        setUser({status: "loading", error: null});
+        setUser({status: "loading", error: null})
     }
 
-    const [robotGame, setRobotGame] = useState(null);
-    const [robotReady, setRobotReady] = useState(false);
-    const [gameError, setGameError] = useState(null);
+    const [robotGame, setRobotGame] = useState(null)
+    const [robotFleet, setRobotFleet] = useState(null)
+    const [gameError, setGameError] = useState(null)
 
-
-    const lobby = useLobby(user.id);
+    const lobby = useLobby(user.id)
 
     const chat = useChat(
         lobby.game?.id,
         user.id,
         lobby.chatConnection
-    );
+    )
 
     // author: xhaziyh00 - use the state from the /ready response, do not wait for the socket
     const handleStartBattle = (view) => {
-        lobby.setGame(view);
-        navigate("/game");
+        lobby.setGame(view)
+        navigate("/game")
     };
 
     async function handlePlayWithPC() {
-        setGameError(null);
+        setGameError(null)
         try {
             const response = await fetch("/api/createRobotGame", {
                 method: "POST",
                 headers: {userId: user.id},
-            });
-            const view = await response.json();
+            })
+            const view = await response.json()
             if (!response.ok) {
-                throw new Error(view.error?.message || "Could not create a robot game.");
+                throw new Error(view.error?.message || "Could not create a robot game.")
             }
-            setRobotGame(view);
-            setRobotReady(false);
-            navigate("/robot/ready");
+            setRobotGame(view)
+            setRobotReady(false)
+            navigate("/robot/ready")
         } catch (error) {
-            setGameError(error.message);
+            setGameError(error.message)
         }
     }
 
     async function handleStartRobotBattle(boardData) {
-        setGameError(null);
+        setGameError(null)
         try {
-            const board = boardData.map((row) => row.map((cell) => (cell.hasShip ? String(cell.shipId) : null)));
+            const board = boardData.map((row) => row.map((cell) => (cell.hasShip ? String(cell.shipId) : null)))
             const response = await fetch(`/api/games/${robotGame.id}/ready`, {
                 method: "POST",
                 headers: {userId: user.id, "Content-Type": "application/json"},
                 body: JSON.stringify({board}),
-            });
-            const view = await response.json();
+            })
+            const view = await response.json()
             if (!response.ok) {
-                throw new Error(view.error?.message || "Could not submit your fleet.");
+                throw new Error(view.error?.message || "Could not submit your fleet.")
             }
-            setRobotGame(view);
-            setRobotReady(true);
-            navigate("/robot/game");
+            setRobotGame(view)
+            setRobotReady(true)
+            navigate("/robot/game")
         } catch (error) {
-            setGameError(error.message);
-            alert(error.message);
+            setGameError(error.message)
+            alert(error.message)
         }
     }
 
@@ -116,21 +116,21 @@ function App() {
         try {
             const response = await fetch(`/api/games/${robotGame.id}`, {
                 headers: { userId: user.id },
-            });
-            const view = await response.json();
+            })
+            const view = await response.json()
             if (!response.ok) {
-                throw new Error(view.error?.message || "Could not load the robot game.");
+                throw new Error(view.error?.message || "Could not load the robot game.")
             }
-            setRobotGame(view);
+            setRobotGame(view)
         } catch (error) {
-            setGameError(error.message);
-            alert(error.message);
+            setGameError(error.message)
+            alert(error.message)
         }
     }
 
     // author: Vladyslav Doroshenko
     if (user.status === "loading") {
-        return <p role="status">{t("connection.loading")}</p>;
+        return <p role="status">{t("connection.loading")}</p>
     }
     if (user.status === "error") {
         return (
@@ -140,10 +140,10 @@ function App() {
                     {t("connection.retry")}
                 </button>
             </div>
-        );
+        )
     }
 
-    const menu = <MainPage lobby={lobby} onPlayWithPC={handlePlayWithPC} gameError={gameError}/>;
+    const menu = <MainPage lobby={lobby} onPlayWithPC={handlePlayWithPC} gameError={gameError} />
 
     return (
         <Routes>
@@ -161,7 +161,8 @@ function App() {
                         lobby.game.players.you.ready ? (
                             <Navigate to="/game" replace />
                         ) : (
-                            <GetReady onStartBattle={handleStartBattle} gameId={lobby.game?.id} userId={user.id}
+                            <GetReady onStartBattle={handleStartBattle}
+                                      gameId={lobby.game?.id} userId={user.id}
                                       onGoHome={() => navigate("/")} />
                         )
                     ) : (
@@ -199,7 +200,8 @@ function App() {
                         robotReady ? (
                             <Navigate to="/robot/game" replace />
                         ) : (
-                            <GetReady onStartBattle={handleStartRobotBattle} gameError={gameError}
+                            <GetReady onStartBattle={handleStartRobotBattle}
+                                      gameError={gameError}
                                       onGoHome={() => navigate("/")} />
                         )
                     ) : (
@@ -227,7 +229,7 @@ function App() {
             />
             <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-    );
-  }
-  
-export default App;
+    )
+}
+
+export default App

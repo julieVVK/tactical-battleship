@@ -10,16 +10,16 @@ import fail from "../error.js"
 export default function createUserRouter() {
     const router = Router()
 
-    router.post('/createUser', (req, res) => {
+    router.post("/createUser", (req, res) => {
         const response = user.createGuest()
 
         return res.status(200).json(response)
-    });
+    })
 
 
     // author: Marie Pindorová
     // connects HTTP request to the model
-    router.get('/statistics', (req, res) => {
+    router.get("/statistics", (req, res) => {
         const userId = req.get("userId")
         if (!userId)
             fail("INVALID_USER_ID", "User ID header is required.")
@@ -31,7 +31,7 @@ export default function createUserRouter() {
 
             // if the client omits the parameter, the route uses the default offset 0 or limit 10
             if (value === undefined) {
-               return defaultValue 
+                return defaultValue
             }
 
             // query parameters should be strings containing digits
@@ -57,9 +57,10 @@ export default function createUserRouter() {
         return res.json(getStatistics(userId, offset, limit))
     })
 
+
     // author: Marie Pindorová
     // CONTROLLER: update a matche's favourite or note
-    router.patch('/statistics/:gameId', (req, res) => {
+    router.patch("/statistics/:gameId", (req, res) => {
         const userId = req.get("userId")
         if (!userId)
             fail("INVALID_USER_ID", "User ID header is required.")
@@ -87,8 +88,9 @@ export default function createUserRouter() {
         return res.json({gameId: req.params.gameId, ...history})
     })
 
+
     // deleting from history
-    router.delete('/statistics/:gameId', (req, res) => {
+    router.delete("/statistics/:gameId", (req, res) => {
         const userId = req.get("userId")
         if (!userId)
             fail("INVALID_USER_ID", "User ID header is required.")
@@ -99,7 +101,6 @@ export default function createUserRouter() {
         // the controller doesn't directly edit games.js's internal map, it delegates the deletion to the model
         return res.json({gameId: req.params.gameId, deleted: true})
     })
-
 
     return router
 }

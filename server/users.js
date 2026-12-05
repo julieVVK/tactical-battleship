@@ -3,7 +3,7 @@
 import crypto from "node:crypto"
 import fail from "./error.js"
 
-const users = new Map();
+const users = new Map()
 
 /* ==========- USER OBJECT -========== */
 // const user = {
@@ -48,15 +48,4 @@ export const getUser = (userId) => {
     const user = users.get(userId)
     if (!user) return undefined
     return {...user}
-}
-
-
-// TODO: Current online on the main page?
-export const getUsers = () => {
-    return structuredClone(Array.from(users.values()))
-}
-
-
-export const removeUser = (userId) => {
-    users.delete(userId)
 }

@@ -1,7 +1,7 @@
 // File was created by Vladyslav Doroshenko
 
-import './button.css';
-import { Link } from 'react-router';
+import './button.css'
+import { Link } from 'react-router'
 function Button({
                     children,
                     to = undefined,
@@ -16,7 +16,7 @@ function Button({
             <Link {...props} to={to} className={`button ${variant} ${className}`}>
                 {children}
             </Link>
-        );
+        )
     }
 
     return (
@@ -27,7 +27,7 @@ function Button({
             className={`button ${variant} ${className}`}>
             {children}
         </button>
-    );
+    )
 }
 
-export default Button;
+export default Button

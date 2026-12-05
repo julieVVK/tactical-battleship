@@ -1,7 +1,7 @@
 // File was created by Vladyslav Doroshenko
-import shipImage from "../../assets/ship.svg";
-import shipWavesImage from "../../assets/ship-waves.svg";
-import "./ship.css";
+import shipImage from "../../assets/ship.svg"
+import shipWavesImage from "../../assets/ship-waves.svg"
+import "./ship.css"
 
 function Ship() {
     return (
@@ -23,7 +23,7 @@ function Ship() {
                 </div>
             ))}
         </div>
-    );
+    )
 }
 
-export default Ship;
+export default Ship

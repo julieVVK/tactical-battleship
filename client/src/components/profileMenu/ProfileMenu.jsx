@@ -1,45 +1,45 @@
 // File was created by Vladyslav Doroshenko
 
-import { useLanguage } from '../../i18n/useLanguage.js';
-import { useEffect, useRef, useState } from "react";
+import { useLanguage } from '../../i18n/useLanguage.js'
+import { useEffect, useRef, useState } from "react"
 
-import profileLogo from "../../assets/logo.svg";
-import "./profileMenu.css";
-import { Link } from "react-router";
+import profileLogo from "../../assets/logo.svg"
+import "./profileMenu.css"
+import { Link } from "react-router"
 
 
 function ProfileMenu() {
-    const { t } = useLanguage();
-    const [isOpen, setIsOpen] = useState(false);
-    const containerRef = useRef(null);
+    const { t } = useLanguage()
+    const [isOpen, setIsOpen] = useState(false)
+    const containerRef = useRef(null)
 
     const menu_items = {
-        "nav.settings" : "/settings",
+        "nav.settings"      : "/settings",
         "account.statistics": "/statistics",
-        "nav.rules" : "/rules"
+        "nav.rules"         : "/rules"
     }
 
     useEffect(() => {
-        if (!isOpen) return;
+        if (!isOpen) return
 
         function handlePointerDown(event) {
             if (!containerRef.current?.contains(event.target)) {
-                setIsOpen(false);
+                setIsOpen(false)
             }
         }
 
-        document.addEventListener("pointerdown", handlePointerDown);
+        document.addEventListener("pointerdown", handlePointerDown)
         return () => {
-            document.removeEventListener("pointerdown", handlePointerDown);
-        };
-    }, [isOpen]);
+            document.removeEventListener("pointerdown", handlePointerDown)
+        }
+    }, [isOpen])
 
 
     const signOut = () => {
-        alert(t('account.signedOut'));
+        alert(t('account.signedOut'))
         // Reload the app to create a new guest.
-        window.location.replace("/");
-    };
+        window.location.replace("/")
+    }
 
 
     return (
@@ -55,7 +55,6 @@ function ProfileMenu() {
                 <img src={profileLogo} alt="" />
             </button>
 
-
             <section id="profile-menu-panel" className="profile-menu-panel" hidden={!isOpen}>
                 <header className="profile-menu-header">
                     <h2>{t('account.title')}</h2>
@@ -64,17 +63,17 @@ function ProfileMenu() {
 
                 <div className="profile-menu-items">
 
-                    {Object.entries(menu_items).map( ([label, path]) => {
-                     return (
-                        <Link
-                            to={path}
-                            className="profile-menu-item"
-                            key={label}
-                            onClick={() => setIsOpen(false)}
-                        >
-                            {t(label)}
-                        </Link>
-                     );
+                    {Object.entries(menu_items).map(([label, path]) => {
+                        return (
+                            <Link
+                                to={path}
+                                className="profile-menu-item"
+                                key={label}
+                                onClick={() => setIsOpen(false)}
+                            >
+                                {t(label)}
+                            </Link>
+                        )
                     })}
 
                     <button
@@ -86,7 +85,7 @@ function ProfileMenu() {
                 </div>
             </section>
         </div>
-    );
+    )
 }
 
-export default ProfileMenu;
+export default ProfileMenu
