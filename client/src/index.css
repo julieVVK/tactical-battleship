@@ -47,6 +47,12 @@ Figma: Not used in the checked design.
 
 --btn-hover-text, #F0EEE5 - button hover text
 Figma: Not used in the checked design.
+
+--modal-color, #2C3E50 - game over modal text, border and button
+--relocate-highlight, #0096FF - ship selected for relocation
+--chat-border, #969DA3 - chat panel and chat button borders
+--chat-control-bg, #F5F5F5 - chat inputs and buttons background
+--chat-control-text, #303840 - chat inputs and buttons text
 */
 
 :root {
@@ -65,6 +71,11 @@ Figma: Not used in the checked design.
     --loss-text: #B2705C;
     --btn-hover-bg: #284866;
     --btn-hover-text: #F0EEE5;
+    --modal-color: #2C3E50;
+    --relocate-highlight: #0096FF;
+    --chat-border: #969DA3;
+    --chat-control-bg: #F5F5F5;
+    --chat-control-text: #303840;
 }
 
 * {

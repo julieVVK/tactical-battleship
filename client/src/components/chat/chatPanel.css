@@ -23,7 +23,7 @@
 
   background-color: #d6d6d6;
   color: #000000;
-  border-color: #969da3;
+  border-color: var(--chat-border);
 }
 
 .chat-panel__header {
@@ -86,8 +86,8 @@
   border: 1px solid #7893a2;
   border-radius: 6px;
   font: inherit;
-  background-color: #f5f5f5;
-  color: #303840;
+  background-color: var(--chat-control-bg);
+  color: var(--chat-control-text);
 }
 
 .chat-panel__actions button {
@@ -146,10 +146,10 @@
 
 .chat-panel__message-actions button {
   padding: 3px 8px;
-  border: 1px solid #969da3;
+  border: 1px solid var(--chat-border);
   border-radius: 5px;
-  background: #f5f5f5;
-  color: #303840;
+  background: var(--chat-control-bg);
+  color: var(--chat-control-text);
   font: inherit;
   font-size: 11px;
   cursor: pointer;
@@ -172,10 +172,10 @@
   width: 100%;
   min-height: 65px;
   padding: 6px;
-  border: 1px solid #969da3;
+  border: 1px solid var(--chat-border);
   border-radius: 5px;
-  background: #f5f5f5;
-  color: #303840;
+  background: var(--chat-control-bg);
+  color: var(--chat-control-text);
   font: inherit;
   resize: vertical;
 }

@@ -314,7 +314,7 @@ class Battlefield extends React.Component {
             cursor,
             opacity: isUsed ? 0.4 : 1,
             backgroundColor: isActiveRelocate ? "rgba(0, 150, 255, 0.2)" : undefined,
-            border: isActiveRelocate ? "2px solid #0096ff" : undefined,
+            border: isActiveRelocate ? "2px solid var(--relocate-highlight)" : undefined,
           }}>
           {gadget.icon}
         </button>
