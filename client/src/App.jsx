@@ -58,11 +58,7 @@ function App() {
 
     const lobby = useLobby(user.id)
 
-    const chat = useChat(
-        lobby.game?.id,
-        user.id,
-        lobby.chatConnection
-    )
+    const chat = useChat(lobby.game?.id, user.id, lobby.chatConnection)
 
     // author: xhaziyh00 - use the state from the /ready response, do not wait for the socket
     const handleStartBattle = (view) => {

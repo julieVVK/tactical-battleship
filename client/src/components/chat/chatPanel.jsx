@@ -13,7 +13,7 @@ export default function ChatPanel({ chat, userId }) {
   const inputId = useId();
   const messagesRef = useRef(null);
 
-  useEffect(() => {
+  useEffect(() => { // scroll to the bottom whenever the message list changes
     const container = messagesRef.current;
     if (container) { container.scrollTop = container.scrollHeight; }
   }, [chat.messages]);
@@ -22,7 +22,7 @@ export default function ChatPanel({ chat, userId }) {
   const canSend = connected && !sending && draft.trim().length > 0;
 
 
-  async function handleSubmit(event) {
+  async function handleSubmit(event) {  // send the draft, clear it only after a successful request
     event.preventDefault();
     if (!canSend) return;
     const sent = await sendMessage(draft);
@@ -31,7 +31,7 @@ export default function ChatPanel({ chat, userId }) {
   }
 
 
-function startEditing(message) {
+function startEditing(message) { // copy the selected message into the inline editor
   setEditingId(message.id);
   setEditDraft(message.text);
 }
@@ -40,25 +40,20 @@ function startEditing(message) {
 function cancelEditing() {
   setEditingId(null);
   setEditDraft("");
-}
+} 
 
 
-async function handleSave(event, messageId) {
+async function handleSave(event, messageId) {   // save changes through the hook and close the editor on success
   event.preventDefault();
-
   if (!connected || sending || !editDraft.trim()) return;
-
   const saved = await editMessage(messageId, editDraft);
-
   if (saved) { cancelEditing(); }
 }
 
 
 async function handleDelete(messageId) {
   if (!connected || sending) return;
-
   const deleted = await deleteMessage(messageId);
-
   if (deleted && editingId === messageId) {
     cancelEditing();
   }
@@ -71,86 +66,54 @@ async function handleDelete(messageId) {
         <h2>{t("chat.title")}</h2>
       </header>
 
-      <div
-        ref={messagesRef}
-        className="chat-panel__messages"
-        role="log"
-        aria-label={t("chat.messages")}
-        aria-live="polite"
-        aria-relevant="additions text"
-      >
+      <div ref={messagesRef} className="chat-panel__messages" role="log" aria-label={t("chat.messages")} aria-live="polite" aria-relevant="additions text" >
         {loading && <p>{t("chat.loading")}</p>}
         {connected && !loading && messages.length === 0 && (
           <p>
             {t("chat.empty")}
           </p>
         )}
-
+        {/* render each message - ownership controls its style and action buttons */}
         {messages.map((message) => {
           const isOwn = message.authorId === userId;
 
           return (
-            <article
-              key={message.id}
-              className={ isOwn ? "chat-panel__message chat-panel__message--own" : "chat-panel__message" } >
+            <article key={message.id} className={ isOwn ? "chat-panel__message chat-panel__message--own" : "chat-panel__message" } >
               <div className="chat-panel__meta">
                 <strong>{isOwn ? t("chat.you") : t("chat.opponent")}</strong>
 
                 <time dateTime={message.createdAt}>
-                  {new Date(message.createdAt).toLocaleTimeString(
-                    language,
-                    { hour: "2-digit", minute: "2-digit" }
-                  )}
+                  {new Date(message.createdAt).toLocaleTimeString( language, { hour: "2-digit", minute: "2-digit" } )} 
                 </time>
               </div>
-
+              {/* show the inline editor for the selected message, otherwise its text */}
               {editingId === message.id && !message.deletedAt ? (
-                <form
-                  className="chat-panel__edit-form"
-                  onSubmit={(event) => handleSave(event, message.id)}
-                >
+                <form className="chat-panel__edit-form" onSubmit={(event) => handleSave(event, message.id)} >
                   <label>
                     {t("chat.editMessage")}
 
-                    <textarea
-                      value={editDraft}
-                      onChange={(event) => setEditDraft(event.target.value)}
+                    <textarea value={editDraft} onChange={(event) => setEditDraft(event.target.value)} maxLength={500} rows={3} disabled={sending} autoFocus
                       onKeyDown={(event) => {
                         if (event.nativeEvent.isComposing) return;
-
                         if (event.key === "Escape" && !sending) {
                           event.preventDefault();
                           cancelEditing();
                         }
-
                         if (event.key === "Enter" && !event.shiftKey) {
                           event.preventDefault();
-
                           if (connected && !sending && editDraft.trim()) {
                             event.currentTarget.form?.requestSubmit();
                           }
                         }
-                      }}
-                      maxLength={500}
-                      rows={3}
-                      disabled={sending}
-                      autoFocus
-                    />
+                      }}  />
                   </label>
 
                   <div className="chat-panel__message-actions">
-                    <button
-                      type="submit"
-                      disabled={!connected || sending || !editDraft.trim()}
-                    >
+                    <button type="submit" disabled={!connected || sending || !editDraft.trim()} >
                       {t("chat.save")}
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={cancelEditing}
-                      disabled={sending}
-                    >
+                    <button type="button" onClick={cancelEditing} disabled={sending} >
                       {t("chat.cancel")}
                     </button>
                   </div>
@@ -161,25 +124,15 @@ async function handleDelete(messageId) {
                 </p>
               )}
 
-              {message.editedAt && !message.deletedAt && (
-                <small>{t("chat.edited")}</small>
-              )}
+              {message.editedAt && !message.deletedAt && ( <small>{t("chat.edited")}</small>)}
 
               {isOwn && !message.deletedAt && editingId !== message.id && (
                 <div className="chat-panel__message-actions">
-                  <button
-                    type="button"
-                    onClick={() => startEditing(message)}
-                    disabled={!connected || sending}
-                  >
+                  <button type="button" onClick={() => startEditing(message)} disabled={!connected || sending} >
                     {t("chat.edit")}
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(message.id)}
-                    disabled={!connected || sending}
-                  >
+                  <button type="button" onClick={() => handleDelete(message.id)} disabled={!connected || sending} >
                     {t("chat.delete")}
                   </button>
                 </div>
@@ -195,38 +148,21 @@ async function handleDelete(messageId) {
         </p>
       )}
 
-      <form
-        className="chat-panel__form"
-        onSubmit={handleSubmit}
-      >
+      <form className="chat-panel__form" onSubmit={handleSubmit} >
         <label htmlFor={inputId}>{t("chat.yourMessage")}</label>
 
-        <textarea
-        id={inputId}
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
+        <textarea id={inputId} value={draft}
+        onChange={(event) => setDraft(event.target.value)} maxLength={500} rows={3} disabled={sending} placeholder={t("chat.placeholder")}
         onKeyDown={(event) => {
-            if (
-            event.key === "Enter" &&
-            !event.shiftKey &&
-            !event.nativeEvent.isComposing
-            ) {
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
             event.preventDefault();
-
-            if (canSend) {
-                event.currentTarget.form?.requestSubmit();
-            }
+            if (canSend) { event.currentTarget.form?.requestSubmit(); }
             }
         }}
-        maxLength={500}
-        rows={3}
-        disabled={sending}
-        placeholder={t("chat.placeholder")}
         />
 
         <div className="chat-panel__actions">
           <small>{draft.length}/500</small>
-
           <button type="submit" disabled={!canSend}>
             {sending ? t("chat.sending") : t("chat.send")}
           </button>

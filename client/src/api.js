@@ -1,32 +1,16 @@
-/*
-File was created by Yuliia Vovk
+// File was created by Yuliia Vovk
 
-api.js will be the place where your frontend sends game requests to the backend.
 
-Each request needs to:
 
-1. Receive the current guest userId from the caller.
-2. Attach it to the userId header.
-3. Convert any request body into JSON.
-4. Check whether the server accepted the request.
-5. Return the response data or throw an error.
-
-*/
-
-async function request(path, { method = "GET", body, userId } = {}) {
+async function request(path, { method = "GET", body, userId } = {}) {  // second argument is an options object 
     const headers = { userId }
 
-    if (body !== undefined) {
-        headers['Content-Type'] = 'application/json'
-    }
+    if (body !== undefined) { headers['Content-Type'] = 'application/json' }
 
-    const response = await fetch(`/api${path}`, {
-        method,
-        headers,
-        body: body !== undefined ? JSON.stringify(body) : undefined
-    })
+    const response = await fetch(`/api${path}`, {   // create the request to the server using the path and options 
+        method, headers, body: body !== undefined ? JSON.stringify(body) : undefined })
 
-    const data = response.status === 204 ? null : await response.json()
+    const data = response.status === 204 ? null : await response.json()     // set data to null if the response is 204 (no content)
     if (!response.ok) {
         const error = new Error(data?.error?.message ?? `Request failed with status ${response.status}`)
         error.status = response.status
@@ -61,62 +45,36 @@ export function getGameCode(value) {
 }
 
 export function createGame(userId) {
-    return request("/createGames", {
-        method: "POST",
-        userId,
-    })
+    return request("/createGames", { method: "POST", userId, })
 }
 
 export function joinGame(gameId, userId) {
-    return request(`/games/${gameId}/join`, {
-        method: "POST",
-        userId,
-    })
+    return request(`/games/${gameId}/join`, { method: "POST", userId, })
 }
 
-// Read the conversation for one game.
+// read the conversation for one game
 export function getChatMessages(gameId, userId) {
   const code = getGameCode(gameId)
   return request(`/games/${code}/messages`, { userId }) // array of messages
 }
 
-
-// Send a new message.
+// send a new message
 export function sendChatMessage(gameId, userId, text) {
   const code = getGameCode(gameId)
-
-  return request(`/games/${code}/messages`, {
-    method: "POST",
-    userId,
-    body: { text } })    // newly created message
+  return request(`/games/${code}/messages`, { method: "POST", userId, body: { text } })    // newly created message
 }
 
 // encodeURIComponent safely inserts the message ID into the URL
 
 export function editChatMessage(gameId, userId, messageId, text) {
   const code = getGameCode(gameId)
-
-  return request(
-    `/games/${code}/messages/${encodeURIComponent(messageId)}`,
-    {
-      method: "PATCH",
-      userId,
-      body: { text }
-    }
-  )
+  return request(`/games/${code}/messages/${encodeURIComponent(messageId)}`, { method: "PATCH", userId, body: { text } } )
 }
 
 
 export function deleteChatMessage(gameId, userId, messageId) {
   const code = getGameCode(gameId)
-
-  return request(
-    `/games/${code}/messages/${encodeURIComponent(messageId)}`,
-    {
-      method: "DELETE",
-      userId
-    }
-  )
+  return request(`/games/${code}/messages/${encodeURIComponent(messageId)}`, { method: "DELETE", userId })
 }
 
 // author: Vladyslav Doroshenko

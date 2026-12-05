@@ -11,20 +11,12 @@ function mergeMessages(current, incoming) {
 
   for (const message of [...current, ...incoming]) {
     const stored = byId.get(message.id);
-
-    if (
-      !stored ||
-      (message.version ?? 1) >= (stored.version ?? 1)
-    ) {
+    if (!stored || (message.version ?? 1) >= (stored.version ?? 1)) {
       byId.set(message.id, message);
     }
   }
-
-  return Array.from(byId.values()).sort((a, b) =>
-    a.createdAt.localeCompare(b.createdAt)
-  );
+  return Array.from(byId.values()).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
-
 
 export function useChat(gameId, userId, connection) {
   const [messages, setMessages] = useState([]);
@@ -32,13 +24,12 @@ export function useChat(gameId, userId, connection) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
 
-  // Identifies the currently active chat session.
-  const activeSession = useRef(null);
-
+  // identifies the currently active chat session
+  const activeSession = useRef(null);   // so that the older game`s response does not overwrite the newer game`s response
   const connected = Boolean(connection && connection.gameId === gameId && connection.userId === userId );
 
 
-  useEffect(() => {
+  useEffect(() => {   // clean up and reset state when gameId, userId, or connection changes
     setMessages([]);
     setError("");
     setLoading(false);
@@ -47,13 +38,11 @@ export function useChat(gameId, userId, connection) {
     if (!connected) return;
     const socket = connection.socket;
     const session = { active: true, sending: false };
-    activeSession.current = session;
+    activeSession.current = session;  
 
     function handleMessage(message) {
       if (!session.active || message.gameId !== gameId) { return; }
-      setMessages((current) =>
-        mergeMessages(current, [message])
-      );
+      setMessages((current) => mergeMessages(current, [message]));
     }
 
     // start listening before requesting history
@@ -65,11 +54,8 @@ export function useChat(gameId, userId, connection) {
       try {
         const history = await getChatMessages(gameId, userId);
         if (!session.active) return;
-
         // preserve messages received while HTTP was loading
-        setMessages((current) =>
-          mergeMessages(history, current)
-        );
+        setMessages((current) => mergeMessages(history, current));
       } catch (error) {
         if (session.active) { setError(error.message); }
       } finally {
@@ -79,7 +65,7 @@ export function useChat(gameId, userId, connection) {
 
     loadHistory();
 
-    return () => {
+    return () => {  // cleanup
       session.active = false;
       socket.off("chat:message", handleMessage);
       if (activeSession.current === session) { activeSession.current = null; }
@@ -87,7 +73,7 @@ export function useChat(gameId, userId, connection) {
   }, [gameId, userId, connection, connected]);
 
 
-  // Shared handling for sending, editing and deleting.
+  // shared handling for sending, editing and deleting
   async function performAction(action) {
     const session = activeSession.current;
 
@@ -103,40 +89,29 @@ export function useChat(gameId, userId, connection) {
       const message = await action();
       if (!session.active) return false;
 
-      setMessages((current) =>
-        mergeMessages(current, [message])
-      );
-
+      setMessages((current) => mergeMessages(current, [message]));
       return true;
-    } catch (error) {
+    } 
+    catch (error) {
       if (session.active) { setError(error.message); }
       return false;
-    } finally {
+    } 
+    finally {
       session.sending = false;
-
       if (session.active) { setSending(false); }
     }
   }
 
-
   function sendMessage(text) {
-    return performAction(() =>
-      sendChatMessage(gameId, userId, text)
-    );
+    return performAction(() => sendChatMessage(gameId, userId, text));
   }
-
 
   function editMessage(messageId, text) {
-    return performAction(() =>
-      editChatMessage(gameId, userId, messageId, text)
-    );
+    return performAction(() => editChatMessage(gameId, userId, messageId, text));
   }
 
-
   function deleteMessage(messageId) {
-    return performAction(() =>
-      deleteChatMessage(gameId, userId, messageId)
-    );
+    return performAction(() => deleteChatMessage(gameId, userId, messageId));
   }
 
   return {messages, loading, sending, error, connected, sendMessage, editMessage, deleteMessage};

@@ -1,37 +1,17 @@
 // File was created by Yuliia Vovk
 
-
-/*
-When a player sends a message, the controller will:
-1. Read the game ID from the URL.
-2. Obtain the current player’s identity.
-3. Verify that the player belongs to this game.
-4. Read text from the request body.
-5. Call addMessage.
-6. Return the created message and notify both players.
-*/
-
-// module for sending chat messages to all clients in a game.
-// used by socketHandlers.js when a new message is added.
+// module for sending chat messages to all clients in a game
+// called by chatRoutes.js after creating, editing or deleting a message
 
 import { getGameForPlayer } from "./games.js";
 
 export default function publishChatMessage(io, message) {
-  const gameId = message.gameId;
+  const gameId = message.gameId;    // check for membership
 
-  for (const socket of io.sockets.sockets.values()) {
-    // Ignore clients subscribed to a different game.
-    if (socket.data.gameId !== gameId) {
-      continue;
-    }
-
-    // client still belongs to the game?
-    try {
-      getGameForPlayer(gameId, socket.data.userId);
-    } 
-    catch {
-      continue;
-    }
+  for (const socket of io.sockets.sockets.values()) { // client may have multiple sockets open, so check each one
+    if (socket.data.gameId !== gameId) { continue; }  // ignore clients subscribed to a different game
+    try { getGameForPlayer(gameId, socket.data.userId); }   // client still belongs to the game? 
+    catch { continue; }
     socket.emit("chat:message", message);
   }
 }
