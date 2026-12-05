@@ -94,11 +94,7 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                                 </div>
                             </div>
 
-                            <div style={{
-                                display: "flex",
-                                flexDirection: "row",
-                                gap: "0.5rem"
-                            }}>
+                            <div className="main-page-links">
                                 <Button
                                     className="main-page-rules"
                                     variant="light"
@@ -124,27 +120,22 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                             <div className="main-page-dialogue lobby-dialogue">
                                 <h2 className="mainPageh1">{t("lobby.title")}</h2>
                                 <div className="lobby-buttons">
-                                    <div style={{
-                                        display: "flex",
-                                        flexDirection: "column",
-                                        width: "8rem",
-                                        minWidth: "8rem",
-                                        alignItems: "stretch",
-                                        gap: "0.5rem"
-                                    }}>
-                                        <Button style={{ width: "100%", padding: "0.5rem 1rem" }}
+                                    <div className="lobby-button-column">
+                                        <Button
+                                            className="lobby-wide-button"
                                             variant="light"
                                             onClick={() => navigate("/lobby/join")}
                                         >
                                             {t("lobby.join")}
                                         </Button>
 
-                                        <Button style={{ width: "100%", padding: "0.5rem 1rem" }}
+                                        <Button
+                                            className="lobby-wide-button"
                                             variant="dark"
                                             onClick={handleCreate}
                                             disabled={pending}
                                         >
-                                            {t("lobby.create")}
+                                            {t(game && game.phase !== "finished" ? "lobby.open" : "lobby.create")}
                                         </Button>
                                     </div>
                                 </div>
@@ -165,10 +156,7 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                                     </label>
 
                                     <input
-                                        style={{ textTransform: "uppercase",
-                                                 alignContent: "center",
-                                                 width: "100%",
-                                                 height: "2rem"}}
+                                        className="lobby-code-input"
                                         id="lobby-code"
                                         type="text"
                                         value={lobbyCode}
@@ -184,15 +172,10 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                                     <Button variant="dark"
                                             type="submit"
                                             disabled={pending}
-                                            style={{ width: "100%", padding: "0.5rem 1rem" }} >
+                                            className="lobby-wide-button">
 
                                         {t("lobby.joinButton")}
                                     </Button>
-                                    {message && (
-                                        <p role="status" className="lobby-message">
-                                            {message}
-                                        </p>
-                                    )}
                                 </form>
                             </div>
                         </>
@@ -227,7 +210,7 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
 
                                     <Button
                                         variant="light"
-                                        style={{ alignSelf: "center" }}
+                                        className="lobby-copy-link"
                                         onClick={() => handleCopy(`${window.location.origin}/lobby/join?code=${game.id}`)}>
                                         {t("lobby.copyLink")}
                                     </Button>
@@ -244,7 +227,6 @@ function MainPage({ lobby, onPlayWithPC, gameError }) {
                     {/* BACK BUTTON */}
                     {lobbyView !== "home" && (
                         <Button
-                            style={{ width: "40%", padding: "0.5rem 1rem" }}
                             className="lobby-back"
                             onClick={() => {
                                 if (lobbyView === "lobby") {

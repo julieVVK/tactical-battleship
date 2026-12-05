@@ -49,14 +49,3 @@ export const getUser = (userId) => {
     if (!user) return undefined
     return {...user}
 }
-
-
-// TODO: Current online on the main page?
-export const getUsers = () => {
-    return structuredClone(Array.from(users.values()))
-}
-
-
-export const removeUser = (userId) => {
-    users.delete(userId)
-}

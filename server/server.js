@@ -5,7 +5,6 @@ import { createServer } from "node:http"
 import { Server } from "socket.io"
 import cors from "cors"
 
-import { prepareFleet } from "./placement.js"
 import errorHandler from "./errorHandler.js"
 import socketHandlers from "./socketHandlers.js"
 import createUserRouter from "./routes/userRoutes.js"
@@ -26,20 +25,6 @@ app.use(cors())
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 
-
-/* DEBUG ROUTE*/
-app.post("/api/dev/fleet", (req, res) => {
-    const fleet = prepareFleet(req.body.board) // REMOVE .board WHEN DONE WITH TESTING
-
-    if (fleet.error) {
-        return res.status(400).json(fleet)
-    }
-
-    return res.status(200).json({
-        valid: true,
-        fleet
-    })
-})
 
 app.use("/api", createUserRouter())
 app.use("/api", createGameRouter(io))

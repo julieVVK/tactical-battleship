@@ -326,18 +326,17 @@ export const fireShot = (gameId, userId, row, col) => {
                 reflectedShot.cells = previous.cells
         } else {
             reflectedShot = hitCell(game, opponent, player, row, col)
-            reflectedShot.source = 'mine'
         }
 
         shot.reflectedShot = {
             ...reflectedShot,
-            source: 'mine',
+            source: "mine",
             playerId: opponent.id,
             opponentId: player.id,
         }
     }
 
-    if (game.phase === 'battle' && shot.result === 'miss')
+    if (game.phase === "battle" && shot.result === "miss")
         game.turnPlayerId = opponent.id
 
     return structuredClone({
@@ -420,7 +419,7 @@ const getCompletedMatchPlayer = (gameId, userId) => {
  * MODEL: update 'favourite' record state and note
  * @param {string} gameId 
  * @param {string} userId 
- * @param {} changes 
+ * @param {} changes
  * @returns a copy of the updated values
  */
 export const updateMatchHistory = (gameId, userId, changes) => {
