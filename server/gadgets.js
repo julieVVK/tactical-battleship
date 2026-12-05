@@ -1,3 +1,5 @@
+// File was created by Heorhiy Haziy
+
 import fail from './error.js'
 import {BOARD_SIZE} from './rules.js'
 

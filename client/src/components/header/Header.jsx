@@ -5,7 +5,7 @@
  * @author xhaziyh00
  */
 
-// Edited by Vladislav Doroshenko
+// Edited by Vladyslav Doroshenko
 //     - Added foreign languages support
 //       Changed lines: 12, 26, 42, 48, 53, 54
 

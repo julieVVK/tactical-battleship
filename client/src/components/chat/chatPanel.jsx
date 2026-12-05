@@ -1,3 +1,5 @@
+// File was created by Yuliia Vovk
+
 import { useEffect, useId, useRef, useState } from "react";
 import { useLanguage } from "../../i18n/useLanguage.js";
 import "./chatPanel.css";

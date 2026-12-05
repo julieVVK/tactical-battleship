@@ -1,3 +1,5 @@
+// File was created by Yuliia Vovk
+
 import { useEffect, useRef, useState } from "react";
 import { getChatMessages, sendChatMessage, editChatMessage, deleteChatMessage } from "./api.js";
 

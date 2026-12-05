@@ -1,6 +1,6 @@
 /* @authors:
     Yuliia Vovk: React Router
-    Haziy Hosha: player board data passing
+    Haziy Heorhiy: player board data passing
     Vladyslav Doroshenko: React Router
 */
 
